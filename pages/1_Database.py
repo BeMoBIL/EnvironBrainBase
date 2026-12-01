@@ -31,7 +31,7 @@ def _get_eeg_systems() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Replicability scoring
+# Reporting completeness scoring
 # ---------------------------------------------------------------------------
 
 # Necessary fields (N, max = 9).
@@ -111,7 +111,7 @@ def _score_row(row: pd.Series) -> tuple[float, str]:
     # Zone-locked scoring (N_MAX = 9, G_MAX = 4).
     #   N <= 3  ->  0-39   (zone 1)
     #   N 4-8   ->  40-79  (zone 2)
-    #   N = 9   ->  80-100 (zone 3, "Replicable")
+    #   N = 9   ->  80-100 (zone 3, "Reporting complete")
     if n <= 3:
         score = round((n / 3) * 39)
     elif n <= 8:

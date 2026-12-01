@@ -13,7 +13,7 @@ import pandas as pd
 from matplotlib.collections import LineCollection
 from scipy import stats
 
-# Replicability labels used by reporting-rate plots.
+# Reporting completeness labels used by reporting-rate plots.
 NECESSARY_COLS: dict[str, str] = {
     "SR_in_Hz": "Sample rate",
     "offline_filters": "Offline filters applied",
@@ -498,7 +498,8 @@ def plot_study_design_by_research_object(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def plot_non_replicability_by_topic(df: pd.DataFrame) -> None:
+
+def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
     topic_labels = {
         "Nature & restorative environments",
         "Architectural & built interior spaces",
@@ -517,31 +518,31 @@ def plot_non_replicability_by_topic(df: pd.DataFrame) -> None:
             topic_rows.append(
                 {
                     "topic": topic,
-                    "replicable": bool(row.get("replicable", False)),
+                    "reporting complete": bool(row.get("reporting complete", False)),
                 }
             )
 
     if not topic_rows:
         print(
-            "  No research topic data found; skipping non_replicability_by_topic plot."
+            "  No research topic data found; skipping non_reporting_completeness_by_topic plot."
         )
         return
 
     topic_frame = pd.DataFrame(topic_rows)
     summary = topic_frame.groupby("topic", sort=False).agg(
-        total=("replicable", "size"),
-        non_replicable=("replicable", lambda s: (~s).sum()),
+        total=("reporting complete", "size"),
+        non_reporting_complete=("reporting complete", lambda s: (~s).sum()),
     )
-    summary["non_replicability_pct"] = (
-        summary["non_replicable"] / summary["total"] * 100
+    summary["non_reporting_completeness_pct"] = (
+        summary["non_reporting_complete"] / summary["total"] * 100
     )
-    summary = summary.sort_values("non_replicability_pct", ascending=True)
+    summary = summary.sort_values("non_reporting_completeness_pct", ascending=True)
 
     set_plot_style()
 
     fig, ax = plt.subplots(figsize=(7.2, 4.8), dpi=300)
     bars = ax.barh(
-        summary.index, summary["non_replicability_pct"], color="#0B3C5D", height=0.62
+        summary.index, summary["non_reporting_completeness_pct"], color="#0B3C5D", height=0.62
     )
 
     ax.grid(axis="x", color="#D9D7D0", linestyle="-", linewidth=0.6, alpha=0.55)
@@ -550,21 +551,21 @@ def plot_non_replicability_by_topic(df: pd.DataFrame) -> None:
         ax.spines[spine].set_visible(False)
 
     ax.set_title(
-        "Non-replicability by Research Topic", loc="left", pad=8, color="#1F1F1F"
+        "Non-reporting completeness by Research Topic", loc="left", pad=8, color="#1F1F1F"
     )
-    ax.set_xlabel("Non-replicable share (%)", color="#3A3A3A", labelpad=6)
+    ax.set_xlabel("Non-reporting complete share (%)", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("")
     ax.tick_params(axis="x", colors="#555555", length=0)
     ax.tick_params(axis="y", colors="#2A2A2A", length=0, pad=6)
 
     max_pct = (
-        float(summary["non_replicability_pct"].max()) if not summary.empty else 0.0
+        float(summary["non_reporting_completeness_pct"].max()) if not summary.empty else 0.0
     )
     for bar, (_, row) in zip(bars, summary.iterrows()):
         ax.text(
             bar.get_width() + max_pct * 0.015,
             bar.get_y() + bar.get_height() / 2,
-            f"{row['non_replicability_pct']:.1f}%",
+            f"{row['non_reporting_completeness_pct']:.1f}%",
             va="center",
             ha="left",
             fontsize=8,
@@ -572,7 +573,7 @@ def plot_non_replicability_by_topic(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7c_non_replicability_by_topic")
+    export_figure(fig, "fig7c_non_reporting_completeness_by_topic")
     plt.close(fig)
 
 
@@ -717,17 +718,16 @@ def plot_multimodal_prevalence(df: pd.DataFrame) -> None:
 
     om = multimodal_df["other_measures"].astype(str).str.lower()
     modalities = {
-        "ECG / HRV": om.str.contains(r"ecg|hrv|heart rate", na=False),
+        "ECG/PPG/BVP": om.str.contains(r"ecg|hrv|ppg|bvp", na=False),
         "EDA": om.str.contains(r"\beda\b|galvanic|gsr|skin conduct", na=False),
-        "Eye-tracking": om.str.contains(r"eye.?track|eyetrack", na=False),
-        "Blood pressure": om.str.contains(r"blood.?press", na=False),
-        "Skin temperature": om.str.contains(r"skin.?temp|temperature", na=False),
-        "PPG": om.str.contains(r"\bppg\b|photopleth", na=False),
-        "Respiration": om.str.contains(r"resp|breath", na=False),
-        "EMG": om.str.contains(r"\bemg\b|electromyo", na=False),
-        "Motion / GPS": om.str.contains(r"\bgps\b|motion|accel|inertial", na=False),
-        "EOG": om.str.contains(r"\beog\b|electrooculo", na=False),
-        "Cortisol": om.str.contains(r"cortisol", na=False),
+        "Eye-tracking": om.str.contains(r"eye.?track|eyetrack|pupillometry", na=False),
+        "Blood pressure": om.str.contains(r"blood pressure", na=False),
+        "Skin temperature": om.str.contains(r"skin temp|temperature", na=False),
+        "Respiration": om.str.contains(r"resp", na=False),
+        "EMG": om.str.contains(r"emg", na=False),
+        "Motion/GPS": om.str.contains(r"gps|mocap", na=False),
+        "EOG": om.str.contains(r"eog|electrooculo", na=False),
+        "Wet Markers": om.str.contains(r"cortisol|Alpha Amylase|Blood Glucose|Cytokenes|Genetics|Wet markers", na=False),
     }
     modality_counts = pd.Series(
         {name: mask.sum() for name, mask in modalities.items() if mask.sum() > 0}
@@ -989,7 +989,7 @@ def plot_data_availability(df: pd.DataFrame) -> None:
         "Not available",
         "Available upon request",
         "Openly available",
-        "NA",
+        "No statement",
     ]
     availability_counts = availability_counts.reindex(
         columns=category_order, fill_value=0
@@ -1004,7 +1004,7 @@ def plot_data_availability(df: pd.DataFrame) -> None:
         "Not available": "#16324F",
         "Available upon request": "#2A9D8F",
         "Openly available": "#A8E6CF",
-        "NA": "#C8DDE8",
+        "No statement": "#C8DDE8",
     }
 
     fig, ax = plt.subplots(figsize=(7.0, 4.5), dpi=300)
@@ -1057,7 +1057,7 @@ def plot_data_availability(df: pd.DataFrame) -> None:
         mpatches.Patch(
             color=availability_palette["Openly available"], label="Openly available"
         ),
-        mpatches.Patch(color=availability_palette["NA"], label="NA"),
+        mpatches.Patch(color=availability_palette["No statement"], label="No statement"),
     ]
     ax.legend(handles=legend_handles, frameon=True, loc="upper left", ncol=2)
     fig.tight_layout()
@@ -1501,7 +1501,8 @@ def plot_sex_split(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def plot_replicability_criteria(df: pd.DataFrame) -> None:
+
+def plot_reporting_criteria(df: pd.DataFrame) -> None:
     required_rates: list[tuple[str, float]] = []
     for col, label in NECESSARY_COLS.items():
         required_rates.append((label, df[f"rep_{col}"].mean()))
@@ -1509,7 +1510,7 @@ def plot_replicability_criteria(df: pd.DataFrame) -> None:
 
     if not required_rates:
         print(
-            "  No replicability criteria found; skipping replicability_criteria plot."
+            "  No reporting criteria found; skipping reporting_criteria plot."
         )
         return
 
@@ -1524,7 +1525,7 @@ def plot_replicability_criteria(df: pd.DataFrame) -> None:
     for spine in ["top", "right", "left", "bottom"]:
         ax.spines[spine].set_visible(False)
     ax.set_title(
-        "Replicability Criteria Reporting Rates", loc="left", pad=8, color="#1F1F1F"
+        "Reporting Completeness Criteria Reporting Rates", loc="left", pad=8, color="#1F1F1F"
     )
     ax.set_xlabel("Papers reporting the criterion (%)", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("")
@@ -1544,30 +1545,30 @@ def plot_replicability_criteria(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7a_replicability_criteria_reporting")
+    export_figure(fig, "fig7a_reporting_criteria_reporting")
     plt.close(fig)
 
 
-def plot_replicability_summary(df: pd.DataFrame) -> None:
-    if "replicable" not in df.columns:
+def plot_reporting_summary(df: pd.DataFrame) -> None:
+    if "reporting complete" not in df.columns:
         print(
-            "  Replicability scores not available; skipping replicability_summary plot."
+            "  Reporting completeness scores not available; skipping reporting_summary plot."
         )
         return
 
-    replicable = int(df["replicable"].sum())
-    non_replicable = int(len(df) - replicable)
+    reporting_complete = int(df["reporting complete"].sum())
+    non_reporting_complete = int(len(df) - reporting_complete)
 
     if len(df) == 0:
-        print("  No studies found; skipping replicability_summary plot.")
+        print("  No studies found; skipping reporting_summary plot.")
         return
 
     set_plot_style()
 
     counts = pd.Series(
         {
-            "Replicable": replicable,
-            "Non-replicable": non_replicable,
+            "Reporting complete": reporting_complete,
+            "Non-reporting complete": non_reporting_complete,
         }
     )
 
@@ -1591,46 +1592,47 @@ def plot_replicability_summary(df: pd.DataFrame) -> None:
         autotext.set_fontsize(9)
 
     ax.set_title(
-        "Replicable vs Non-replicable Studies", loc="left", pad=8, color="#1F1F1F"
+        "Reporting Complete vs Non-Reporting Complete Studies", loc="left", pad=8, color="#1F1F1F"
     )
     ax.text(
         0,
         -1.15,
-        f"Replicable: {replicable}  |  Non-replicable: {non_replicable}",
+        f"Reporting complete: {reporting_complete}  |  Non-reporting complete: {non_reporting_complete}",
         ha="center",
         va="top",
         fontsize=8,
         color="#555555",
     )
     fig.tight_layout()
-    export_figure(fig, "fig7b_replicability_summary")
+    export_figure(fig, "fig7b_reporting_summary")
     plt.close(fig)
 
 
-def plot_replicability_by_venue(df: pd.DataFrame) -> None:
-    if "replicable" not in df.columns:
+
+def plot_reporting_completeness_by_venue(df: pd.DataFrame) -> None:
+    if "reporting complete" not in df.columns:
         print(
-            "  Replicability scores not available; skipping replicability_by_venue plot."
+            "  Reporting completeness scores not available; skipping reporting_completeness_by_venue plot."
         )
         return
 
     venue_frame = df.copy()
     venue_counts = venue_frame["venue_domain"].value_counts()
-    venue_summary = venue_frame.groupby("venue_domain")["replicable"].agg(
-        total="size", replicable="sum"
+    venue_summary = venue_frame.groupby("venue_domain")["reporting complete"].agg(
+        total="size", reporting_complete="sum"
     )
-    venue_summary["replicable_pct"] = (
-        venue_summary["replicable"] / venue_summary["total"] * 100
+    venue_summary["reporting_complete_pct"] = (
+        venue_summary["reporting complete"] / venue_summary["total"] * 100
     )
     venue_summary = venue_summary.reindex(venue_counts.index).dropna(
-        subset=["replicable_pct"]
+        subset=["reporting_complete_pct"]
     )
 
     if venue_summary.empty:
-        print("  No venue groups found; skipping replicability_by_venue plot.")
+        print("  No venue groups found; skipping reporting_completeness_by_venue plot.")
         return
 
-    venue_summary = venue_summary.sort_values("replicable_pct", ascending=True)
+    venue_summary = venue_summary.sort_values("reporting_complete_pct", ascending=True)
 
     set_plot_style()
 
@@ -1643,7 +1645,7 @@ def plot_replicability_by_venue(df: pd.DataFrame) -> None:
     }
 
     labels = venue_summary.index.tolist()
-    values = venue_summary["replicable_pct"].tolist()
+    values = venue_summary["reporting_complete_pct"].tolist()
     colors = [palette.get(label, "#7C817A") for label in labels]
 
     fig, ax = plt.subplots(figsize=(7.6, 4.8), dpi=300)
@@ -1654,13 +1656,13 @@ def plot_replicability_by_venue(df: pd.DataFrame) -> None:
         ax.spines[spine].set_visible(False)
 
     ax.set_title(
-        "Replicable Studies by Publishing Venue Domain",
+        "Reporting Complete Studies by Publishing Venue Domain",
         loc="left",
         pad=8,
         color="#1F1F1F",
     )
     ax.set_xlabel(
-        "Replicable share within venue group (%)", color="#3A3A3A", labelpad=6
+        "Reporting complete share within venue group (%)", color="#3A3A3A", labelpad=6
     )
     ax.set_ylabel("")
     ax.set_xlim(0, 100)
@@ -1671,7 +1673,7 @@ def plot_replicability_by_venue(df: pd.DataFrame) -> None:
         ax.text(
             min(bar.get_width() + 1.5, 99.0),
             bar.get_y() + bar.get_height() / 2,
-            f"{row['replicable_pct']:.1f}%",
+            f"{row['reporting_complete_pct']:.1f}%",
             va="center",
             ha="left",
             fontsize=8,
@@ -1679,7 +1681,7 @@ def plot_replicability_by_venue(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7d_replicability_by_venue")
+    export_figure(fig, "fig7d_reporting_completeness_by_venue")
     plt.close(fig)
 
 

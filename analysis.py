@@ -8,8 +8,8 @@ Reads papers.csv directly (raw column names, no rename map dependency).
 Optionally generates plots for each analysis section if plots is True. Plots are saved to ./exports/ in SVG and PNG formats.
 
 Usage:
-    python replicability_assessment.py
-    python replicability_assessment.py --csv path/to/papers.csv
+    python analysis.py
+    python analysis.py --csv path/to/papers.csv
 """
 
 # %% Imports
@@ -35,12 +35,12 @@ from plots import (
     plot_motivation,
     plot_multimodal_integration_pie,
     plot_multimodal_prevalence,
-    plot_non_replicability_by_topic,
+    plot_non_reporting_completeness_by_topic,
     plot_paradigm_by_research_object,
     plot_publication_year,
-    plot_replicability_by_venue,
-    plot_replicability_criteria,
-    plot_replicability_summary,
+    plot_reporting_completeness_by_venue,
+    plot_reporting_criteria,
+    plot_reporting_summary,
     plot_research_topic,
     plot_sensitivity_loo,
     plot_sensitivity_subgroups,
@@ -57,16 +57,12 @@ from plots import (
 # CONFIGURATION
 # =============================================================================
 
-# --- Replicability criteria (raw CSV column names) ---
+
+# --- Reporting completeness criteria (raw CSV column names) ---
 NECESSARY_COLS: dict[str, str] = {
     "SR_in_Hz": "Sample rate",
-<<<<<<< HEAD
-    # "filters_amp":         "Hardware filter settings", -> redundant with online_filters
-    "online_filters": "Hardware filter settings",
-=======
     "online_filters": "Hardware filter settings",
     "offline_filters": "Offline filters applied",
->>>>>>> c812662 (fix: further fixes of data extraction (see PR#12))
     "num_channels": "Number of channels",
     "electrode_locations": "Electrode locations",
     "reference": "Reference scheme",
@@ -79,11 +75,7 @@ GOOD_COLS: dict[str, str] = {
     "EEG_system": "EEG system",
     "electrode_type": "Electrode type",
 }
-<<<<<<< HEAD
-N_MAX = len(NECESSARY_COLS) + 1  # 7 (6 simple + 1 offline either/or)
-=======
 N_MAX = len(NECESSARY_COLS)  # 9
->>>>>>> c812662 (fix: further fixes of data extraction (see PR#12))
 
 ABSENT: frozenset[str] = frozenset(
     {
@@ -172,7 +164,7 @@ def score_row(row: pd.Series) -> dict:
     good = {f"good_{col}": is_present(row.get(col, "")) for col in GOOD_COLS}
     n = sum(flags.values())
     g = sum(good.values())
-    return {**flags, **good, "n_necessary": n, "n_good": g, "replicable": n == N_MAX}
+    return {**flags, **good, "n_necessary": n, "n_good": g, "reporting_complete": n == N_MAX}
 
 
 def parse_pct(val: object) -> float | None:
@@ -304,18 +296,18 @@ def section_demographics(df: pd.DataFrame) -> None:
     print(f"  Majority male   (>60%): {pct(maj_male, sex_n)}")
 
 
-def section_replicability(df: pd.DataFrame) -> pd.DataFrame:
+def section_reporting_completeness(df: pd.DataFrame) -> pd.DataFrame:
     total = len(df)
-    sep("4. REPLICABILITY")
+    sep("4. REPORTING COMPLETENESS")
 
     scored = df.apply(score_row, axis=1, result_type="expand")
     df = pd.concat([df, scored], axis=1)
 
-    replicable = df["replicable"].sum()
-    non_replicable = total - replicable
+    reporting_complete = df["reporting complete"].sum()
+    non_reporting_complete = total - reporting_complete
 
-    print(f"  Replicable (all {N_MAX} criteria): {pct(replicable, total)}")
-    print(f"  Non-replicable:                   {pct(non_replicable, total)}")
+    print(f"  Reporting complete (all {N_MAX} criteria): {pct(reporting_complete, total)}")
+    print(f"  Non-reporting complete:                   {pct(non_reporting_complete, total)}")
     print(f"  Median criteria met: {df['n_necessary'].median():.1f} / {N_MAX}")
     print(f"  Mean criteria met:   {df['n_necessary'].mean():.2f} / {N_MAX}")
 
@@ -340,8 +332,9 @@ def section_replicability(df: pd.DataFrame) -> pd.DataFrame:
         bar = "#" * round(count / total * 50)
         print(f"  {int(n)}/{N_MAX}  {count:>4} papers  {bar}")
 
-    sep("  Replicable papers")
-    rep = df[df["replicable"]][["Authors", "Year", "Title"]]
+
+    sep("  Reporting complete papers")
+    rep = df[df["reporting complete"]][["Authors", "Year", "Title"]]
     for _, row in rep.iterrows():
         print(
             f"  [{int(row['Year'])}] {str(row['Authors'])[:35]:<35} {str(row['Title'])[:55]}"
@@ -377,7 +370,7 @@ def section_research_focus(df: pd.DataFrame) -> None:
                 {
                     "topic": topic,
                     "mobility": mobility,
-                    "replicable": bool(row.get("replicable", False)),
+                    "reporting_complete": bool(row.get("reporting complete", False)),
                 }
             )
 
@@ -417,13 +410,13 @@ def section_research_focus(df: pd.DataFrame) -> None:
             print(f"    HMD/VR:         {pct(int(n_hmd), n_sub)}")
             print(f"    Mobile:         {pct(int(n_mobile), n_sub)}")
 
-        if "replicable" in df.columns:
-            sep("  Non-replicability by topic")
+        if "reporting complete" in df.columns:
+            sep("  Non-reporting complete by topic")
             for topic in topic_labels:
                 sub = topic_frame[topic_frame["topic"] == topic]
                 if sub.empty:
                     continue
-                nr = (~sub["replicable"]).sum()
+                nr = (~sub["reporting_complete"]).sum()
                 print(f"  {topic:<42} {pct(int(nr), len(sub))}")
 
     print("  Research Topic:")
@@ -512,7 +505,7 @@ def section_eeg_features(df: pd.DataFrame) -> None:
     ica_yes = df["ica_used"].eq(1.0).sum()
     ica_no = df["ica_used"].eq(0.0).sum()
     ica_n = ica_yes + ica_no
-    print(f"\n  ICA used: {pct(ica_yes, ica_n)} (of {ica_n} reporting studies)")
+    print(f"\n  ICA used: {pct(ica_yes, total)}")
 
 
 def section_multimodal(df: pd.DataFrame) -> None:
@@ -527,7 +520,7 @@ def section_multimodal(df: pd.DataFrame) -> None:
     # Parse modalities from free-text other_measures
     om = df["other_measures"].dropna().astype(str).str.lower()
     modalities = {
-        "ECG/PPG": om.str.contains(r"ecg|hrv|ppg|bvp", na=False),
+        "ECG/PPG/BVP": om.str.contains(r"ecg|hrv|ppg|bvp", na=False),
         "EDA": om.str.contains(r"\beda\b|galvanic|gsr|skin conduct", na=False),
         "Eye-tracking": om.str.contains(r"eye.?track|eyetrack|pupillometry", na=False),
         "Blood pressure": om.str.contains(r"blood pressure", na=False),
@@ -638,14 +631,14 @@ def section_geography(df: pd.DataFrame) -> None:
     east_asian = country.isin({"china", "south korea", "japan", "taiwan"}).sum()
     print(f"  East Asian:                 {pct(east_asian, total)}")
 
-    # Non-replicability by country (if replicable column present)
-    if "replicable" in df.columns:
-        sep("  Non-replicability by top countries")
+    # Non-reporting complete by country (if reporting complete column present)
+    if "reporting complete" in df.columns:
+        sep("  Non-reporting complete by top countries")
         top_countries = country.value_counts().head(8).index
         for c in top_countries:
             sub = df[country == c]
-            nr = (~sub["replicable"]).sum()
-            print(f"  {str(c).title():<20} non-replicable: {pct(nr, len(sub))}")
+            nr = (~sub["reporting complete"]).sum()
+            print(f"  {str(c).title():<20} non-reporting complete: {pct(nr, len(sub))}")
 
 
 def section_open_science(df: pd.DataFrame) -> None:
@@ -675,12 +668,12 @@ def section_publication_venue(df: pd.DataFrame) -> None:
     for v, cnt in venue_counts.items():
         print(f"    {v:<50} {pct(cnt, total)}")
 
-    if "replicable" in df.columns:
-        sep("  Replicability by venue group")
+    if "reporting complete" in df.columns:
+        sep("  Reporting completeness by venue group")
         rows = []
         for v in venue_counts.index:
             sub = df[df["venue_domain"] == v]
-            rep = sub["replicable"].sum()
+            rep = sub["reporting complete"].sum()
             nr = len(sub) - rep
             mean_score = (
                 sub["n_necessary"].mean()
@@ -688,7 +681,7 @@ def section_publication_venue(df: pd.DataFrame) -> None:
                 else float("nan")
             )
             print(
-                f"  {v:<50} n={len(sub):>3}  replicable: {pct(rep, len(sub))}  mean score: {mean_score:.2f}"
+                f"  {v:<50} n={len(sub):>3}  reporting complete: {pct(rep, len(sub))}  mean score: {mean_score:.2f}"
             )
             rows.append([rep, nr])
 
@@ -699,7 +692,7 @@ def section_publication_venue(df: pd.DataFrame) -> None:
         if contingency.shape[0] >= 2:
             chi2, p, dof, _ = chi2_contingency(contingency)
             print(
-                f"\n  Chi-square test (replicable vs not × venue): χ²({dof}) = {chi2:.2f}, p = {p:.3f}"
+                f"\n  Chi-square test (reporting complete vs not × venue): χ²({dof}) = {chi2:.2f}, p = {p:.3f}"
             )
 
     # Top journals overall
@@ -710,9 +703,9 @@ def section_publication_venue(df: pd.DataFrame) -> None:
         v = venue_values.mode().iat[0] if not venue_values.empty else "NA"
         print(f"  {j!s:<55} {cnt:>3}  [{v[:25]}]")
 
-    if "replicable" in df.columns:
-        sep("  Journals with replicable papers")
-        rep_journals = df[df["replicable"]]["Journal"].value_counts()
+    if "reporting complete" in df.columns:
+        sep("  Journals with reporting complete papers")
+        rep_journals = df[df["reporting complete"]]["Journal"].value_counts()
         for j, cnt in rep_journals.items():
             print(f"  {j!s:<55} {cnt}")
 
@@ -803,7 +796,7 @@ def section_sensitivity(
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Leave-one-criterion-out sensitivity analysis and graded threshold.
 
-    Requires the rep_* columns added by section_replicability().
+    Requires the rep_* columns added by section_reporting_completeness().
     Returns (long table, per-metric range summary, threshold table) and writes
     all three to ./exports/ as CSV.
     """
@@ -920,16 +913,16 @@ def main(csv_path: Path, plots: bool = True) -> None:
         plot_age_ranges(df)
         plot_age_coverage(df)
         plot_sex_split(df)
-    df = section_replicability(df)  # adds replicable / n_necessary columns
+    df = section_reporting_completeness(df)  # adds reporting complete / n_necessary columns
     if plots:
-        plot_replicability_criteria(df)
-        plot_replicability_summary(df)
+        plot_reporting_criteria(df)
+        plot_reporting_summary(df)
     section_research_focus(df)
     if plots:
         plot_paradigm_by_research_object(df)
         plot_study_design_by_research_object(df)
         plot_research_topic(df)
-        plot_non_replicability_by_topic(df)
+        plot_non_reporting_completeness_by_topic(df)
         plot_motivation(df)
     section_eeg_features(df)
     if plots:
@@ -951,7 +944,7 @@ def main(csv_path: Path, plots: bool = True) -> None:
     if plots:
         plot_top_journals(df)
         plot_journal_category_pie(df)
-        plot_replicability_by_venue(df)
+        plot_reporting_completeness_by_venue(df)
     loo, loo_summary, threshold = section_sensitivity(df)
     if plots:
         plot_sensitivity_loo(loo)

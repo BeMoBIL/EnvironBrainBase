@@ -1622,7 +1622,7 @@ def plot_reporting_completeness_by_venue(df: pd.DataFrame) -> None:
         total="size", reporting_complete="sum"
     )
     venue_summary["reporting_complete_pct"] = (
-        venue_summary["reporting complete"] / venue_summary["total"] * 100
+        venue_summary["reporting_complete"] / venue_summary["total"] * 100
     )
     venue_summary = venue_summary.reindex(venue_counts.index).dropna(
         subset=["reporting_complete_pct"]

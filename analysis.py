@@ -164,7 +164,7 @@ def score_row(row: pd.Series) -> dict:
     good = {f"good_{col}": is_present(row.get(col, "")) for col in GOOD_COLS}
     n = sum(flags.values())
     g = sum(good.values())
-    return {**flags, **good, "n_necessary": n, "n_good": g, "reporting_complete": n == N_MAX}
+    return {**flags, **good, "n_necessary": n, "n_good": g, "reporting complete": n == N_MAX}
 
 
 def parse_pct(val: object) -> float | None:

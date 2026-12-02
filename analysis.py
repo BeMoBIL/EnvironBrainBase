@@ -717,9 +717,7 @@ def section_publication_venue(df: pd.DataFrame) -> None:
 
 # Criterion flags produced by score_row(), with display labels.
 CRITERION_LABELS: dict[str, str] = {
-    **{f"rep_{col}": label for col, label in NECESSARY_COLS.items()},
-    "rep_offline_filter": "Offline filters",
-}
+    **{f"rep_{col}": label for col, label in NECESSARY_COLS.items()},}
 
 TOPIC_LABELS: list[str] = [
     "Nature & restorative environments",

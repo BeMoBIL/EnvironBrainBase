@@ -582,8 +582,8 @@ def section_hardware(df: pd.DataFrame) -> None:
     for company, cnt in comp.value_counts().head(12).items():
         print(f"  {company:<35} {pct(cnt, total)}")
 
-    # Consumer vs medical grade from explicit coding column
-    grade_col = "System grade (medical vs consumer)"
+    # Consumer vs research grade from explicit coding column
+    grade_col = "System grade (research vs consumer)"
     if grade_col in df.columns:
         grades = (
             df[grade_col]
@@ -594,7 +594,7 @@ def section_hardware(df: pd.DataFrame) -> None:
             .value_counts()
         )
         print(f"\n  Consumer-grade:     {pct(grades.get('consumer', 0), total)}")
-        print(f"  Medical-grade:      {pct(grades.get('medical', 0), total)}")
+        print(f"  Research-grade:      {pct(grades.get('research', 0), total)}")
         print(
             f"  NA / not reported:  {pct(grades.get('na', 0) + grades.get('nan', 0), total)}"
         )
@@ -778,8 +778,8 @@ def _completeness_rows(
     for c in country.value_counts().head(8).index:
         add("country", country_names.get(str(c), str(c).title()), country.eq(c))
 
-    grade = df["System grade (medical vs consumer)"].astype(str).str.strip().str.lower()
-    for g in ("consumer", "medical"):
+    grade = df["System grade (research vs consumer)"].astype(str).str.strip().str.lower()
+    for g in ("consumer", "research"):
         add("system_grade", f"{g.capitalize()} grade", grade.eq(g))
 
     design = df["lab_realworld_binary"]

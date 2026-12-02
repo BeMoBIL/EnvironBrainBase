@@ -834,7 +834,7 @@ def plot_multimodal_integration_pie(df: pd.DataFrame) -> None:
 
 def plot_consumer_grade_distribution(df: pd.DataFrame) -> None:
     total = len(df)
-    grade_col = "System grade (medical vs consumer)"
+    grade_col = "System grade (research vs consumer)"
     if grade_col not in df.columns:
         print(
             f"  Column '{grade_col}' not found; skipping consumer_grade_distribution plot."
@@ -847,7 +847,7 @@ def plot_consumer_grade_distribution(df: pd.DataFrame) -> None:
     counts = pd.Series(
         {
             "Consumer-grade": int(grades.get("consumer", 0)),
-            "Medical-grade": int(grades.get("medical", 0)),
+            "Research-grade": int(grades.get("research", 0)),
             "NA / Not reported": int(grades.get("na", 0) + grades.get("nan", 0)),
         }
     )

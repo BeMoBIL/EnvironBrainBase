@@ -47,7 +47,7 @@ browsing and filtering work without them.
 
 ```bash
 git checkout v1.1.0
-python analysis.py --csv data/papers.csv
+python analysis.py
 ```
 
 All reported statistics are printed to the console by manuscript section, and

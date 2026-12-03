@@ -10,6 +10,10 @@ Optionally generates plots for each analysis section if plots is True. Plots are
 Usage:
     python analysis.py
     python analysis.py --csv path/to/papers.csv
+    python analysis.py --rater1 path/to/rater1.csv --rater2 path/to/rater2.csv
+
+Inter-rater analysis runs automatically using data/rater1.csv and data/rater2.csv
+unless alternative paths are supplied.
 """
 
 # %% Imports
@@ -77,6 +81,8 @@ GOOD_COLS: dict[str, str] = {
     "electrode_type": "Electrode type",
 }
 N_MAX = len(NECESSARY_COLS)  # 9
+DEFAULT_RATER1 = Path(__file__).resolve().parent / "data" / "rater1.csv"
+DEFAULT_RATER2 = Path(__file__).resolve().parent / "data" / "rater2.csv"
 
 ABSENT: frozenset[str] = frozenset(
     {
@@ -881,6 +887,133 @@ def section_sensitivity(
 
     return loo, summary, threshold
 
+# %%
+# =============================================================================
+# 13. Inter-rater reliability tests (Cohen's kappa, PABAK, % agreement)
+# =============================================================================
+
+
+def _normalize_rating(value: object) -> str:
+    if pd.isna(value):
+        return ""
+    parts = [part.strip() for part in str(value).split(",") if part.strip()]
+    return ", ".join(sorted(parts, key=lambda part: (part.lower(), part)))
+
+
+def _load_ratings(path: Path) -> pd.DataFrame:
+    ratings = pd.read_csv(path, dtype=str)
+    if "Authors" not in ratings.columns:
+        raise ValueError(f"'Authors' column not found in {path}")
+    ratings["Authors"] = ratings["Authors"].fillna("").str.strip()
+    if ratings["Authors"].eq("").any():
+        raise ValueError(f"Blank Authors identifier in {path}")
+    if ratings["Authors"].duplicated().any():
+        duplicates = ratings.loc[ratings["Authors"].duplicated(), "Authors"].tolist()
+        raise ValueError(f"Duplicate Authors identifiers in {path}: {duplicates}")
+    ratings = ratings.set_index("Authors").drop(columns=["electrode_type"], errors="ignore")
+    for column in ratings.columns:
+        ratings[column] = ratings[column].map(_normalize_rating)
+    return ratings
+
+
+def section_inter_rater(
+    rater1_path: Path,
+    rater2_path: Path,
+    output: Path | None = None,
+    disagreements_path: Path | None = None,
+    drop_missing: bool = False,
+) -> None:
+    """Compare ratings for shared authors and criteria."""
+    df1, df2 = _load_ratings(rater1_path), _load_ratings(rater2_path)
+    common_ids = df1.index.intersection(df2.index, sort=False)
+    for path, missing in (
+        (rater1_path, df1.index.difference(df2.index)),
+        (rater2_path, df2.index.difference(df1.index)),
+    ):
+        if len(missing):
+            print(f"Warning: IDs only in {path} (skipped): {missing.tolist()}")
+    if common_ids.empty:
+        raise ValueError("No matching Authors identifiers between the rater files")
+
+    common_cols = [col for col in df1.columns if col in df2.columns]
+    for path, missing in (
+        (rater1_path, df1.columns.difference(df2.columns)),
+        (rater2_path, df2.columns.difference(df1.columns)),
+    ):
+        if len(missing):
+            print(f"Warning: columns only in {path} (skipped): {missing.tolist()}")
+    if not common_cols:
+        raise ValueError("No matching criterion columns between the rater files")
+
+    df1, df2 = df1.loc[common_ids], df2.loc[common_ids]
+    results = []
+    disagreements = []
+    for col in common_cols:
+        s1, s2 = df1[col], df2[col]
+        if drop_missing:
+            mask = s1.ne("") & s2.ne("")
+            s1, s2 = s1[mask], s2[mask]
+
+        n = len(s1)
+        kappa = pabak = agreement_pct = float("nan")
+        if n:
+            agreement = s1.eq(s2).mean()
+            agreement_pct = round(100 * agreement, 2)
+            table = pd.crosstab(s1, s2)
+            categories = table.index.union(table.columns)
+            table = table.reindex(index=categories, columns=categories, fill_value=0)
+            expected = (table.sum(axis=1) * table.sum(axis=0)).sum() / n**2
+            if expected < 1:
+                kappa = round((agreement - expected) / (1 - expected), 4)
+            if len(categories) == 2:
+                pabak = round(2 * agreement - 1, 4)
+            for item_id in s1.index[s1.ne(s2)]:
+                disagreements.append(
+                    {"item_id": item_id, "criterion": col,
+                     "rater1": s1.loc[item_id], "rater2": s2.loc[item_id]}
+                )
+        results.append(
+            {"criterion": col, "n": n, "kappa": kappa, "pabak": pabak,
+             "agreement_pct": agreement_pct}
+        )
+
+    results_df = pd.DataFrame(results)
+    sep("13. INTER-RATER RELIABILITY:")
+    print(results_df.to_string(index=False))
+    for column, label in (("kappa", "Kappa"), ("pabak", "PABAK")):
+        valid = results_df[column].dropna()
+        if valid.empty:
+            print(f"\nNo valid {label} values to compute summary statistics.")
+        else:
+            print(f"\n{label} summary (n={len(valid)}): "
+                  f"mean={valid.mean():.4f}, median={valid.median():.4f}, "
+                  f"SD={valid.std():.4f}")
+    valid = results_df.dropna(subset=["kappa"]).sort_values("kappa")
+    print("\nLowest-agreement criteria:")
+    print(valid.head(3).to_string(index=False) if not valid.empty else "  (none)")
+    flagged = valid[valid["kappa"] < 0.60]
+    print("\nCriteria below kappa = 0.60:")
+    print(flagged.to_string(index=False) if not flagged.empty else "  (none)")
+    undefined = results_df[results_df["kappa"].isna()]
+    if not undefined.empty:
+        print("\nCriteria with undefined kappa:")
+        print(undefined.to_string(index=False))
+    print("\nKappa interpretation (Landis & Koch, 1977):")
+    print("  < 0: poor; 0–0.20: slight; 0.21–0.40: fair;")
+    print("  0.41–0.60: moderate; 0.61–0.80: substantial; 0.81–1: almost perfect.")
+    print("PABAK = 2 × observed agreement − 1, reported only for binary ratings.")
+    print("Kappa is undefined when expected agreement is 100% or no ratings remain.")
+
+    if output is not None:
+        results_df.to_csv(output, index=False)
+        print(f"\nResults saved to {output}")
+    if disagreements_path is not None:
+        disagreement_df = pd.DataFrame(
+            disagreements, columns=["item_id", "criterion", "rater1", "rater2"]
+        ).sort_values(["criterion", "item_id"])
+        disagreement_df.to_csv(disagreements_path, index=False)
+        print(f"\n{len(disagreement_df)} disagreements saved to {disagreements_path}")
+
 
 # %%
 # =============================================================================
@@ -888,7 +1021,18 @@ def section_sensitivity(
 # =============================================================================
 
 
-def main(csv_path: Path, plots: bool = True) -> None:
+def main(
+    csv_path: Path,
+    plots: bool = True,
+    rater1: Path = DEFAULT_RATER1,
+    rater2: Path = DEFAULT_RATER2,
+    kappa_output: Path | None = None,
+    disagreements: Path | None = None,
+    kappa_drop_missing: bool = False,
+) -> None:
+    for rater_path in (rater1, rater2):
+        if not rater_path.is_file():
+            raise FileNotFoundError(f"Rater CSV not found: {rater_path}")
     df_raw = pd.read_csv(csv_path)
     df = df_raw.dropna(subset=["Title"]).copy()
     # Drop rows where Title is whitespace only
@@ -951,6 +1095,8 @@ def main(csv_path: Path, plots: bool = True) -> None:
         plot_sensitivity_subgroups(loo_summary)
         plot_sensitivity_threshold(threshold)
 
+    section_inter_rater(rater1, rater2, kappa_output, disagreements, kappa_drop_missing)
+
     print("\n" + "=" * 70)
     print("  DONE")
     print("=" * 70)
@@ -974,7 +1120,25 @@ if __name__ == "__main__":
         default=True,
         help="Generate plots alongside the textual analysis (use --no-plots to skip them)",
     )
+    parser.add_argument(
+        "--rater1", type=Path, default=DEFAULT_RATER1,
+        help="First rater's CSV (default: data/rater1.csv)",
+    )
+    parser.add_argument(
+        "--rater2", type=Path, default=DEFAULT_RATER2,
+        help="Second rater's CSV (default: data/rater2.csv)",
+    )
+    parser.add_argument("--kappa-output", type=Path, help="Save per-criterion kappa results")
+    parser.add_argument("--disagreements", type=Path, help="Save disagreements as CSV")
+    parser.add_argument(
+        "--kappa-drop-missing", action="store_true",
+        help="Exclude pairs with blank ratings (default: blanks are a category)",
+    )
     args = parser.parse_args()
     if not args.csv.exists():
         raise FileNotFoundError(f"CSV not found: {args.csv}")
-    main(args.csv, plots=args.plots)
+    main(
+        args.csv, plots=args.plots, rater1=args.rater1, rater2=args.rater2,
+        kappa_output=args.kappa_output, disagreements=args.disagreements,
+        kappa_drop_missing=args.kappa_drop_missing,
+    )

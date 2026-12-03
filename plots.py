@@ -1129,10 +1129,22 @@ def plot_data_availability(df: pd.DataFrame) -> None:
                 )
         bottom = bottom + values.fillna(0)
 
+    year_totals = availability_counts.sum(axis=1)
+    for year, n_papers in year_totals.items():
+        ax.text(
+            year,
+            101,
+            f"n={int(n_papers)}",
+            ha="center",
+            va="bottom",
+            fontsize=7,
+            color="#4A4A4A",
+        )
+
     ax.set_title("Data Availability by Year", pad=8, loc="left", color="#1F1F1F")
     ax.set_xlabel("Year", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("Within-year share (%)", color="#3A3A3A", labelpad=6)
-    ax.set_ylim(0, 100)
+    ax.set_ylim(0, 108)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.tick_params(axis="x", colors="#555555", length=0)
     ax.tick_params(axis="y", colors="#555555", length=0)
@@ -1154,7 +1166,14 @@ def plot_data_availability(df: pd.DataFrame) -> None:
         ),
         mpatches.Patch(color=availability_palette["No statement"], label="No statement"),
     ]
-    ax.legend(handles=legend_handles, frameon=True, loc="upper left", ncol=2)
+    ax.legend(
+        handles=legend_handles,
+        frameon=False,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.14),
+        ncol=4,
+        fontsize=7,
+    )
     fig.tight_layout()
     export_figure(fig, "fig8_data_availability_by_year")
     plt.close(fig)

@@ -28,6 +28,7 @@ from plots import (
     plot_age_ranges,
     plot_analytic_domain,
     plot_consumer_grade_distribution,
+    plot_eeg_company_by_grade,
     plot_data_availability,
     plot_frequency_bands,
     plot_journal_category_pie,
@@ -934,6 +935,7 @@ def main(csv_path: Path, plots: bool = True) -> None:
     if plots:
         plot_consumer_grade_distribution(df)
         plot_top_eeg_systems(df)
+        plot_eeg_company_by_grade(df)
     section_geography(df)
     section_open_science(df)
     if plots:

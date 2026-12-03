@@ -23,7 +23,7 @@ NECESSARY_COLS: dict[str, str] = {
     "artifact_rejection": "Artifact rejection",
 }
 
-mpl.rcParams["svg.fonttype"] = "path"
+mpl.rcParams["svg.fonttype"] = "none"
 mpl.rcParams["pdf.fonttype"] = 42
 mpl.rcParams["ps.fonttype"] = 42
 
@@ -41,15 +41,27 @@ FONT_STACK = [
 ]
 
 
+MAX_WIDTH_MM = 180
+EXPORT_DPI = 300
+
+
 def export_figure(fig: plt.Figure, stem: str) -> None:
-    """Export a figure in SVG, PDF, and EPS formats."""
+    """Export a figure as SVG and PNG (300 dpi, at most 180 mm wide)."""
+    max_width_in = MAX_WIDTH_MM / 25.4
+    width, height = fig.get_size_inches()
+    if width > max_width_in:
+        fig.set_size_inches(max_width_in, height * max_width_in / width)
     fig.savefig(
         EXPORT_DIR / f"{stem}.svg", format="svg", bbox_inches="tight", facecolor="white"
     )
     # fig.savefig(EXPORT_DIR / f"{stem}.pdf", format="pdf", bbox_inches="tight", facecolor="white")
     # fig.savefig(EXPORT_DIR / f"{stem}.eps", format="eps", bbox_inches="tight", facecolor="white")
     fig.savefig(
-        EXPORT_DIR / f"{stem}.png", format="png", bbox_inches="tight", facecolor="white"
+        EXPORT_DIR / f"{stem}.png",
+        format="png",
+        dpi=EXPORT_DPI,
+        bbox_inches="tight",
+        facecolor="white",
     )
 
     print(f"  Saved plot: {stem}")
@@ -176,7 +188,7 @@ def plot_motivation(df: pd.DataFrame) -> None:
         t.set_fontsize(8)
     ax.set_title("Motivation Distribution", loc="left", pad=8, color="#1F1F1F")
     plt.tight_layout()
-    export_figure(fig, "motivation_distribution")
+    export_figure(fig, "fig9_motivation_distribution")
     plt.close(fig)
 
 
@@ -954,6 +966,89 @@ def plot_top_eeg_systems(df: pd.DataFrame, top_n: int = 12) -> None:
     plt.close(fig)
 
 
+def plot_eeg_company_by_grade(df: pd.DataFrame, top_n: int = 12) -> None:
+    grade_col = "System grade (research vs consumer)"
+    if grade_col not in df.columns or "EEG_company" not in df.columns:
+        print("  EEG company or system grade column missing; skipping plot.")
+        return
+
+    company = df["EEG_company"].fillna("").astype(str).str.strip()
+    grade = df[grade_col].fillna("").astype(str).str.strip().str.lower()
+    grade = grade.where(grade.isin(["consumer", "research"]), "not reported")
+    data = pd.DataFrame({"company": company, "grade": grade})
+    data = data[data["company"] != ""]
+    if data.empty:
+        print("  No EEG company data found; skipping eeg_company_by_grade plot.")
+        return
+
+    ct = pd.crosstab(data["company"], data["grade"]).reindex(
+        columns=["consumer", "research", "not reported"], fill_value=0
+    )
+    ct = ct.loc[ct.sum(axis=1).sort_values(ascending=False).head(top_n).index]
+    ct = ct.iloc[::-1]
+
+    set_plot_style()
+    plt.rcParams.update(
+        {
+            "axes.titlesize": 14,
+            "axes.labelsize": 12,
+            "xtick.labelsize": 11,
+            "ytick.labelsize": 10,
+        }
+    )
+
+    colors = {"consumer": "#0B3C5D", "research": "#2A9D8F", "not reported": "#D7DEE3"}
+    labels = {
+        "consumer": "Consumer-grade",
+        "research": "Research-grade",
+        "not reported": "Model not reported",
+    }
+    fig, ax = plt.subplots(figsize=(8.2, 5.6), dpi=300)
+    left = pd.Series(0, index=ct.index)
+    for g in ct.columns:
+        if ct[g].sum() == 0:
+            continue
+        ax.barh(
+            ct.index,
+            ct[g],
+            left=left,
+            color=colors[g],
+            height=0.62,
+            label=labels[g],
+        )
+        left = left + ct[g]
+
+    max_total = int(left.max())
+    for y, total_n in enumerate(left):
+        ax.text(
+            total_n + max_total * 0.015,
+            y,
+            str(int(total_n)),
+            va="center",
+            ha="left",
+            fontsize=10,
+            color="#4A4A4A",
+        )
+
+    ax.grid(axis="x", color="#D9D7D0", linestyle="-", linewidth=0.6, alpha=0.55)
+    ax.set_axisbelow(True)
+    for spine in ["top", "right", "left", "bottom"]:
+        ax.spines[spine].set_visible(False)
+
+    ax.set_title(
+        "EEG Companies by System Grade", loc="left", pad=8, color="#1F1F1F"
+    )
+    ax.set_xlabel("Number of studies", color="#3A3A3A", labelpad=6)
+    ax.set_ylabel("")
+    ax.tick_params(axis="x", colors="#555555", length=0)
+    ax.tick_params(axis="y", colors="#2A2A2A", length=0, pad=6)
+    ax.legend(frameon=False, loc="lower right", fontsize=10)
+
+    fig.tight_layout()
+    export_figure(fig, "fig6c_eeg_company_by_grade")
+    plt.close(fig)
+
+
 def plot_data_availability(df: pd.DataFrame) -> None:
     availability_col = "Data Availability"
     year_col = "Year"
@@ -978,7 +1073,7 @@ def plot_data_availability(df: pd.DataFrame) -> None:
     )
     availability_frame["availability_label"] = availability_frame[
         "availability_label"
-    ].fillna("NA")
+    ].fillna("No statement")
 
     availability_counts = pd.crosstab(
         availability_frame[year_col],

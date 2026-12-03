@@ -14,6 +14,7 @@ Usage:
 
 Inter-rater analysis runs automatically using data/rater1.csv and data/rater2.csv
 unless alternative paths are supplied.
+Kappa intervals use 10,000 paired bootstrap resamples and a fixed random seed.
 """
 
 # %% Imports
@@ -916,6 +917,41 @@ def _load_ratings(path: Path) -> pd.DataFrame:
     return ratings
 
 
+def _kappa_bootstrap_ci(
+    s1: pd.Series, s2: pd.Series, rng: np.random.Generator
+) -> tuple[float, float, int]:
+    """Percentile interval from paired resamples, conditional on defined kappas."""
+    n = len(s1)
+    n_resamples = 10_000
+    codes, categories = pd.factorize(pd.concat([s1, s2], ignore_index=True))
+    k = len(categories)
+    first, second = codes[:n], codes[n:]
+    kappas = []
+    undefined = 0
+    for start in range(0, n_resamples, 250):
+        size = min(250, n_resamples - start)
+        indices = rng.integers(0, n, size=(size, n))
+        first_sample, second_sample = first[indices], second[indices]
+        offsets = np.arange(size)[:, None] * k
+        first_counts = np.bincount(
+            (first_sample + offsets).ravel(), minlength=size * k
+        ).reshape(size, k)
+        second_counts = np.bincount(
+            (second_sample + offsets).ravel(), minlength=size * k
+        ).reshape(size, k)
+        observed = (first_sample == second_sample).mean(axis=1)
+        expected = (first_counts * second_counts).sum(axis=1) / n**2
+        valid = expected < 1
+        undefined += int((~valid).sum())
+        kappas.extend(((observed[valid] - expected[valid]) / (1 - expected[valid])).tolist())
+
+    # Substantial undefined resampling makes the conditional interval unreliable.
+    if undefined > 0.05 * n_resamples:
+        return float("nan"), float("nan"), undefined
+    lower, upper = np.percentile(kappas, [2.5, 97.5])
+    return round(float(lower), 4), round(float(upper), 4), undefined
+
+
 def section_inter_rater(
     rater1_path: Path,
     rater2_path: Path,
@@ -948,6 +984,7 @@ def section_inter_rater(
     df1, df2 = df1.loc[common_ids], df2.loc[common_ids]
     results = []
     disagreements = []
+    rng = np.random.default_rng(42)
     for col in common_cols:
         s1, s2 = df1[col], df2[col]
         if drop_missing:
@@ -956,6 +993,8 @@ def section_inter_rater(
 
         n = len(s1)
         kappa = pabak = agreement_pct = float("nan")
+        ci_lower = ci_upper = float("nan")
+        bootstrap_undefined = None
         if n:
             agreement = s1.eq(s2).mean()
             agreement_pct = round(100 * agreement, 2)
@@ -965,6 +1004,10 @@ def section_inter_rater(
             expected = (table.sum(axis=1) * table.sum(axis=0)).sum() / n**2
             if expected < 1:
                 kappa = round((agreement - expected) / (1 - expected), 4)
+                if n >= 2:
+                    ci_lower, ci_upper, bootstrap_undefined = _kappa_bootstrap_ci(
+                        s1, s2, rng
+                    )
             if len(categories) == 2:
                 pabak = round(2 * agreement - 1, 4)
             for item_id in s1.index[s1.ne(s2)]:
@@ -973,13 +1016,22 @@ def section_inter_rater(
                      "rater1": s1.loc[item_id], "rater2": s2.loc[item_id]}
                 )
         results.append(
-            {"criterion": col, "n": n, "kappa": kappa, "pabak": pabak,
+            {"criterion": col, "n": n, "kappa": kappa,
+             "kappa_ci_lower": ci_lower, "kappa_ci_upper": ci_upper,
+             "bootstrap_undefined": bootstrap_undefined, "pabak": pabak,
              "agreement_pct": agreement_pct}
         )
 
     results_df = pd.DataFrame(results)
     sep("13. INTER-RATER RELIABILITY:")
     print(results_df.to_string(index=False))
+    print("\nKappa 95% percentile bootstrap intervals: 10,000 paired resamples "
+          "(seed 42).")
+    print("Intervals use defined resamples only; they are omitted when more than "
+          "5% of resamples have undefined kappa, or fewer than two ratings remain.")
+    if results_df["bootstrap_undefined"].fillna(0).gt(0).any():
+        print("Warning: some bootstrap kappas were undefined; conditional intervals "
+              "may be unreliable, especially for sparse or imbalanced ratings.")
     for column, label in (("kappa", "Kappa"), ("pabak", "PABAK")):
         valid = results_df[column].dropna()
         if valid.empty:
@@ -1040,7 +1092,7 @@ def main(
 
     print("=" * 70)
     print("  NEURO-URBANISM CORPUS ANALYSIS")
-    print("  Gramann, Wieske, Estudillo López & Sander (2026)")    
+    print("  Gramann, Wieske, Estudillo López & Sander (2027)")    
     print("=" * 70)
 
 

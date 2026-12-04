@@ -593,26 +593,16 @@ def plot_analytic_domain(df: pd.DataFrame) -> None:
     total = len(df)
     domain_counts = pd.Series(
         {
-            "Frequency domain": df["EEG_features_cat"]
-            .astype(str)
-            .str.contains(r"\b2\b", regex=True, na=False)
-            .sum(),
-            "Time domain (ERP)": df["EEG_features_cat"]
-            .astype(str)
-            .str.contains(r"\b1\b", regex=True, na=False)
-            .sum(),
-            "Functional connectivity": df["EEG_features_cat"]
-            .astype(str)
-            .str.contains(r"\b3\b", regex=True, na=False)
-            .sum(),
-            "Source localisation": df["EEG_features_cat"]
-            .astype(str)
-            .str.contains(r"\b4\b", regex=True, na=False)
-            .sum(),
-            "Proprietary output": df["EEG_features_cat"]
-            .astype(str)
-            .str.contains(r"(?:9|propriat)", regex=True, na=False)
-            .sum(),
+            "Frequency domain": df["EEG_parameter_space"]
+            .astype(str).str.contains(r"frequency",case=False, regex=True, na=False).sum(),
+            "Time domain (ERP)": df["EEG_parameter_space"]
+            .astype(str).str.contains(r"time",case=False, regex=True, na=False).sum(),
+            "Functional connectivity": df["EEG_parameter_space"]
+            .astype(str).str.contains(r"connectivity",case=False, regex=True, na=False).sum(),
+            "ERSP": df["EEG_parameter_space"]
+            .astype(str).str.contains(r"ERD",case=False, regex=True, na=False).sum(),
+            "Proprietary output": df["EEG_parameter_space"]
+            .astype(str).str.contains(r"proprietary",case=False, regex=True, na=False).sum(),
         }
     ).sort_values(ascending=True)
 
@@ -626,7 +616,7 @@ def plot_analytic_domain(df: pd.DataFrame) -> None:
         "Frequency domain": "#0B3C5D",
         "Time domain (ERP)": "#2A9D8F",
         "Functional connectivity": "#4CC9A6",
-        "Source localisation": "#6BA8B8",
+        "ERSP": "#6BA8B8",
         "Proprietary output": "#A8E6CF",
     }
 

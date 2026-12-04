@@ -393,16 +393,6 @@ def section_research_focus(df: pd.DataFrame) -> None:
             .dropna()
             .astype(int)
         )
-        multi_topic = (
-            df["Research Topic"]
-            .apply(
-                lambda x: len([t for t in parse_multicoded(x) if t in topic_labels]) > 1
-            )
-            .sum()
-        )
-        print(f"  Multi-topic papers: {pct(int(multi_topic), total)}")
-        for topic, cnt in topic_counts.items():
-            print(f"  {topic:<42} {pct(int(cnt), total)}")
 
         sep("  Mobility by topic")
         for topic in topic_labels:

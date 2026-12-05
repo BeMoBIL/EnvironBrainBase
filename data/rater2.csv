@@ -1,0 +1,61 @@
+Authors,SR_in_Hz,online_filters,num_channels,electrode_type,electrode_locations,reference,offline_filters,artifact_rejection
+Bai & Zhang,512,0,1,NA,0,0,0,0
+Bai et al.,NA,0,NA,NA,0,0,0,0
+Bao et al.,NA,0,14,NA,0,0,0,0
+Bianconi et al.,NA,0,14,NA,1,0,0,0
+Bidgoli et al.,256,0,21,NA,1,0,1,0
+Cai et al.,NA,0,NA,NA,1,0,1,1
+Carvalho et al.,128,1,5,NA,1,1,0,0
+Ceylan & Erkan,NA,0,14,NA,1,0,0,0
+Chen & Takatori,512,0,1,dry electrodes,1,0,0,0
+Chen et al.,NA,0,14,NA,1,0,0,0
+Cheng et al.1,1000,0,64,wet electrodes,1,1,1,0
+Cheng et al.2,500,0,64,wet electrodes,1,1,1,0
+Jung et al.,NA,0,14,NA,1,0,1,0
+Kafaei et al.,128,0,32,wet electrodes,1,1,1,0
+Kim et al.1,1000,1,2,dry electrodes,1,1,0,0
+Kim et al.2,300,1,19,NA,1,1,0,0
+Kimura et al.,300,1,19,dry electrodes,1,1,1,0
+Li & Kang,NA,0,9,wet electrodes,1,1,0,0
+Li et al.1,NA,0,16,NA,0,0,0,0
+Li et al.2,128,0,NA,NA,0,0,0,0
+Lim et al.,NA,0,2,NA,0,0,0,0
+Lin et al.,NA,0,14,NA,1,0,0,0
+Liu & Li,2048,1,14,NA,1,1,1,1
+Liu et al.,1024,0,64,NA,1,0,0,0
+Ma et al.,128,1,14,semi-dry,1,1,1,1
+Mansi et al.,256,0,4,dry electrodes,1,1,1,0
+McDonnell & Strayer,500,0,32,wet electrodes,1,1,1,1
+Mohammadi et al.,512,0,19,NA,1,1,1,0
+Mollajafari & Zarghami,NA,0,14,wet electrodes,1,0,1,0
+Naghibi,NA,0,14,NA,1,0,0,0
+Nam & Jeon,NA,0,4,NA,1,0,0,0
+Park et al.,NA,0,2,dry electrodes,1,0,0,0
+Piedimonte et al.,1024,0,61,NA,1,1,1,1
+Presti et al.,500,0,128,wet electrodes,1,1,1,0
+Qin et al.,NA,0,2,NA,0,0,0,0
+Reece et al.,1000,0,32,dry electrodes,0,1,1,0
+Reeves et al.,128,0,14,wet electrodes,1,1,1,0
+Ren et al.,512,1,32,NA,0,0,1,0
+Renganathan et al.,128,0,5,NA,1,0,1,0
+Reyes-Consuelo et al.,NA,0,14,dry electrodes,1,1,0,0
+Rhee et al.,NA,0,14,NA,1,0,0,0
+Rosenbaum et al.,NA,0,NA,NA,0,0,0,0
+Ruan et al.,512,0,32,NA,0,1,1,0
+Ryu et al.,300,1,19,dry electrodes,1,0,1,0
+Sacchelli et al.,NA,0,4,NA,1,0,0,0
+Sahni & Kumar,500,0,64,wet electrodes,0,1,1,1
+Solorio et al.,NA,0,8,NA,1,0,0,0
+Wang et al.1,500,0,64,NA,0,1,1,1
+Wang et al.2,256,0,14,semi-dry,1,1,0,0
+Wang et al.3,256,0,16,semi-dry,1,0,0,0
+Wang et al.4,NA,0,NA,NA,0,0,0,0
+Wass et al.,500,1,128,semi-dry,0,1,1,0
+Won,NA,0,NA,NA,0,0,0,0
+Wu et al.,1000,0,32,wet electrodes,0,1,1,0
+Xiang et al.,NA,0,1,NA,0,0,0,0
+Xiao et al.,NA,0,NA,NA,0,0,0,0
+Yi et al.,250,1,2,NA,1,0,1,0
+Yin et al.,NA,0,NA,NA,0,0,0,0
+You et al.,NA,0,NA,NA,0,0,0,0
+Zhang et al.,NA,0,1,dry electrodes,0,1,0,0

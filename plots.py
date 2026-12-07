@@ -729,7 +729,11 @@ def plot_multimodal_prevalence(df: pd.DataFrame) -> None:
         "EMG": om.str.contains(r"emg", na=False),
         "Motion/GPS": om.str.contains(r"gps|mocap", na=False),
         "EOG": om.str.contains(r"eog|electrooculo", na=False),
-        "Wet Markers": om.str.contains(r"cortisol|Alpha Amylase|Blood Glucose|Cytokenes|Genetics|Wet markers", na=False),
+       "Wet Markers": om.str.contains(
+                           r"cortisol|alpha amylase|blood glucose|cytokines|cytokenes|genetics|wet markers",
+                           na=False,
+                       ),
+        "fNIRS": om.str.contains(r"fnirs|fNIRS", na=False),
     }
     modality_counts = pd.Series(
         {name: mask.sum() for name, mask in modalities.items() if mask.sum() > 0}

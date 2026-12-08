@@ -383,16 +383,22 @@ def section_research_focus(df: pd.DataFrame) -> None:
             )
 
     topic_frame = pd.DataFrame(rows)
+    
+    sep(" Research Topic")
+    for topic, cnt in df["Research Topic"].value_counts(dropna=False).head(8).items():
+            print(f"    {topic!s:<55} {pct(cnt, total)}")
+            
+    sep("  Motivation")
+    mot = df["Motivation"].value_counts(dropna=False)
+    for val, cnt in mot.items():
+        print(f"    {val!s:<45} {pct(cnt, total)}")
+    
+    # Grouped motivation
+    mot_lower = df["Motivation"].str.lower().str.strip().fillna("")
+    design_policy = mot_lower.isin(["design optimisation", "planning & policy evidence"]).sum()
+    print(f"    Grouped Percentage Design optimisation + planning/policy: {pct(design_policy, total)}")
 
     if not topic_frame.empty:
-        sep("  Topic-based domain summary (from Research Topic)")
-        topic_counts = (
-            topic_frame["topic"]
-            .value_counts()
-            .reindex(topic_labels)
-            .dropna()
-            .astype(int)
-        )
 
         sep("  Mobility by topic")
         for topic in topic_labels:
@@ -417,23 +423,6 @@ def section_research_focus(df: pd.DataFrame) -> None:
                 nr = (~sub["reporting_complete"]).sum()
                 print(f"  {topic:<42} {pct(int(nr), len(sub))}")
 
-    print("  Research Topic:")
-    for topic, cnt in df["Research Topic"].value_counts(dropna=False).head(8).items():
-        print(f"    {topic!s:<55} {pct(cnt, total)}")
-
-    print("\n  Motivation:")
-    mot = df["Motivation"].value_counts(dropna=False)
-    for val, cnt in mot.items():
-        print(f"    {val!s:<45} {pct(cnt, total)}")
-
-    # Grouped motivation
-    mot_lower = df["Motivation"].str.lower().str.strip().fillna("")
-    design_policy = mot_lower.isin(
-        ["design optimisation", "planning & policy evidence"]
-    ).sum()
-    print(
-        f"    Grouped Percentage Design optimisation + planning/policy: {pct(design_policy, total)}"
-    )
 
 
 def section_eeg_features(df: pd.DataFrame) -> None:

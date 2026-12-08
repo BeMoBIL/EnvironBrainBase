@@ -656,7 +656,7 @@ def plot_analytic_domain(df: pd.DataFrame) -> None:
 
 def plot_frequency_bands(df: pd.DataFrame) -> None:
     freq_mask = (
-        df["EEG_features_cat"].astype(str).str.contains(r"\b2\b", regex=True, na=False)
+        df["EEG_parameter_space"].astype(str).str.contains(r"frequency", case=False, regex=True, na=False)
     )
     ps_freq = df.loc[freq_mask, "EEG_parameter_space"].astype(str)
     freq_total = len(ps_freq)

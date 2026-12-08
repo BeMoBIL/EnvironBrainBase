@@ -210,7 +210,7 @@ def section_corpus_overview(df: pd.DataFrame) -> None:
 
     n_part = pd.to_numeric(df["num_participants"], errors="coerce")
     total_part = int(n_part.sum())
-    print(f"\n  Total participants (sum): {total_part:,}")
+    print(f"\n  Total participants (sum): {total_part:,} -note that some studies included here might use that same participants across multiple papers-")
     print(f"  Participant N reporting:  {n_part.notna().sum()} studies")
     print(f"  Median N per study:       {n_part.median():.0f}")
     print(

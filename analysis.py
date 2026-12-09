@@ -937,7 +937,14 @@ def section_inter_rater(
     disagreements_path: Path | None = None,
     drop_missing: bool = False,
 ) -> None:
-    """Compare ratings for shared authors and criteria."""
+    """Compare ratings for shared authors and criteria (binarized: present vs. absent)."""
+    def _binarize_rating(value: str) -> str:
+        """Binarize rating: 'present' if not empty/0/NA, else 'absent'."""
+        value = value.strip() if isinstance(value, str) else str(value)
+        if value.lower() in ("", "0", "na"):
+            return "absent"
+        return "present"
+
     df1, df2 = _load_ratings(rater1_path), _load_ratings(rater2_path)
     common_ids = df1.index.intersection(df2.index, sort=False)
     for path, missing in (
@@ -960,6 +967,8 @@ def section_inter_rater(
         raise ValueError("No matching criterion columns between the rater files")
 
     df1, df2 = df1.loc[common_ids], df2.loc[common_ids]
+    df1 = df1.map(_binarize_rating)
+    df2 = df2.map(_binarize_rating)
     results = []
     disagreements = []
     rng = np.random.default_rng(42)
@@ -1031,8 +1040,9 @@ def section_inter_rater(
     print("\nKappa interpretation (Landis & Koch, 1977):")
     print("  < 0: poor; 0–0.20: slight; 0.21–0.40: fair;")
     print("  0.41–0.60: moderate; 0.61–0.80: substantial; 0.81–1: almost perfect.")
-    print("PABAK = 2 × observed agreement − 1, reported only for binary ratings.")
+    print("PABAK = 2 × observed agreement − 1; reported for binary (present/absent) ratings.")
     print("Kappa is undefined when expected agreement is 100% or no ratings remain.")
+    print("\nNote: All ratings are binarized to 'present' (non-zero, non-NA) or 'absent'.")
 
     if output is not None:
         results_df.to_csv(output, index=False)

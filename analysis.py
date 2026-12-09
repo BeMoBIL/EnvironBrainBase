@@ -634,11 +634,13 @@ def section_open_science(df: pd.DataFrame) -> None:
     on_request = da.eq(1.0).sum()
     not_avail = da.eq(0.0).sum()
     no_stmt = da.isna().sum()
+    prereg = df["Pre-Reg_Open-Data"].eq("Yes").sum()
 
     print(f"  Open repository:          {pct(open_repo, total)}")
     print(f"  Available on request:     {pct(on_request, total)}")
     print(f"  Not available:            {pct(not_avail, total)}")
     print(f"  No statement:             {pct(no_stmt, total)}")
+    print(f"  Pre-registered:           {pct(prereg, total)}")
 
 
 def section_publication_venue(df: pd.DataFrame) -> None:

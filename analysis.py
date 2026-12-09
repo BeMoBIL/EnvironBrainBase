@@ -522,14 +522,25 @@ def section_multimodal(df: pd.DataFrame) -> None:
     fusion = df["Fusion EEG-Other Modalities"].eq(1.0).sum()
     subj = df["Fusion EEG-Subjective"].eq(1.0).sum()
     print(
-        f"\n  Cross-modal analytical integration (Fusion EEG-Other): {pct(fusion, total)}"
+        f"\n  Cross-modal analytical integration (Fusion EEG-Other physiological measures): {pct(fusion, total)}"
     )
     print(
-        f"  EEG + subjective fusion:                                {pct(subj, total)}"
+        f"  EEG + subjective/behavioral fusion:                                {pct(subj, total)}"
     )
+    
+    fusion_any = df["Fusion EEG-Other Modalities"].eq(1.0) | df["Fusion EEG-Subjective"].eq(1.0)
+    print(
+        f"  Any form of fusion:                                                {pct(fusion_any.sum(), total)}"
+    )
+    fusion_both = df["Fusion EEG-Other Modalities"].eq(1.0) & df["Fusion EEG-Subjective"].eq(1.0)
+    print(
+        f"  Both forms of fusion:                                              {pct(fusion_both.sum(), total)}"
+    )
+    
+
     if multimodal > 0:
         print(
-            f"  Integration rate within multimodal studies: {pct(fusion, multimodal)}"
+            f"  Integration rate within multimodal studies (EEG + other physiological measures): {pct(fusion, multimodal)}"
         )
 
 

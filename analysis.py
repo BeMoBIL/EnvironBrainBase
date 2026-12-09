@@ -619,7 +619,9 @@ def section_geography(df: pd.DataFrame) -> None:
     print(f"  Non-Western:                {pct(non_west, total)}")
 
     # East Asian
+    asian_countries = country.isin({"china", "south korea", "japan", "taiwan","iran","saudi arabia","india","united arab emirates","indonesia","turkey","russia","singapore","israel","malaysia"}).sum()
     east_asian = country.isin({"china", "south korea", "japan", "taiwan"}).sum()
+    print(f"  Asian:                 {pct(asian_countries, total)}")
     print(f"  East Asian:                 {pct(east_asian, total)}")
 
     # Non-reporting complete by country (if reporting complete column present)

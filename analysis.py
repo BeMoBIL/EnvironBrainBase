@@ -105,15 +105,6 @@ ABSENT: frozenset[str] = frozenset(
     }
 )
 
-# --- EEG feature category codes ---
-FEAT_LABELS = {
-    "1": "Time domain (ERP)",
-    "2": "Frequency domain",
-    "3": "Connectivity",
-    "4": "Source localisation",
-    "9": "Proprietary",
-}
-
 
 # Western countries (for geographic analysis)
 WESTERN = {

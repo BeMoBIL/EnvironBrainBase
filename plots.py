@@ -585,7 +585,7 @@ def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7c_non_reporting_completeness_by_topic")
+    export_figure(fig, "fig_non_reporting_completeness_by_topic")
     plt.close(fig)
 
 
@@ -1653,7 +1653,7 @@ def plot_reporting_criteria(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7a_reporting_criteria_reporting")
+    export_figure(fig, "fig_reporting_criteria_reporting")
     plt.close(fig)
 
 
@@ -1712,7 +1712,7 @@ def plot_reporting_summary(df: pd.DataFrame) -> None:
         color="#555555",
     )
     fig.tight_layout()
-    export_figure(fig, "fig7b_reporting_summary")
+    export_figure(fig, "fig_reporting_summary")
     plt.close(fig)
 
 
@@ -1789,7 +1789,7 @@ def plot_reporting_completeness_by_venue(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig7d_reporting_completeness_by_venue")
+    export_figure(fig, "fig_reporting_completeness_by_venue")
     plt.close(fig)
 
 
@@ -1942,7 +1942,7 @@ def plot_sensitivity_loo(loo: pd.DataFrame) -> None:
     ax.tick_params(axis="both", length=0)
 
     fig.tight_layout()
-    export_figure(fig, "figS_sensitivity_loo_overall")
+    export_figure(fig, "fig7a_sensitivity_loo_overall")
     plt.close(fig)
 
 
@@ -2045,7 +2045,7 @@ def plot_sensitivity_threshold(threshold: pd.DataFrame) -> None:
         )
 
     ax.set_xticks(x)
-    ax.set_xticklabels([f"≥{k}" for k in x])
+    ax.set_xticklabels([f"≥{k}" if k < x[-1] else str(k) for k in x])
     ax.set_ylim(0, 115)
     ax.set_xlabel(
         f"Minimum number of criteria met (of {n_crit})", color="#3A3A3A", labelpad=6
@@ -2061,5 +2061,5 @@ def plot_sensitivity_threshold(threshold: pd.DataFrame) -> None:
     ax.tick_params(axis="both", length=0)
 
     fig.tight_layout()
-    export_figure(fig, "figS_sensitivity_threshold")
+    export_figure(fig, "fig7b_sensitivity_threshold")
     plt.close(fig)

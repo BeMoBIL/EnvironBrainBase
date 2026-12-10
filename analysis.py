@@ -81,7 +81,7 @@ GOOD_COLS: dict[str, str] = {
     "EEG_system": "EEG system",
     "electrode_type": "Electrode type",
 }
-N_MAX = len(NECESSARY_COLS)  # 9
+N_MAX = len(NECESSARY_COLS)  # 7
 DEFAULT_RATER1 = Path(__file__).resolve().parent / "data" / "rater1.csv"
 DEFAULT_RATER2 = Path(__file__).resolve().parent / "data" / "rater2.csv"
 

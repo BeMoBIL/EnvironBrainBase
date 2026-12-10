@@ -38,7 +38,7 @@ import io
 import json
 import re
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import jwt  # PyJWT
@@ -1145,7 +1145,7 @@ def _slug(s: str, n: int = 40) -> str:
 
 def _build_row(form: dict) -> dict:
     """Map form fields into the canonical CSV schema. Empty for everything else."""
-    today = datetime.utcnow().strftime("%d.%m.%Y")  # matches existing rows
+    today = datetime.now(UTC).strftime("%d.%m.%Y")
     row = {c: "" for c in COLUMNS}
     direct = {
         "authors_short": form["authors_short"],

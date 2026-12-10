@@ -131,9 +131,15 @@ def compute_reporting_completeness(df: pd.DataFrame) -> pd.DataFrame:
     df["reporting_completeness_label"] = labels
     # Move both columns to position 2 (right after authors_short and year)
     cols = [
-        c for c in df.columns if c not in ("reporting_completeness_score", "reporting_completeness_label")
+        c
+        for c in df.columns
+        if c not in ("reporting_completeness_score", "reporting_completeness_label")
     ]
-    cols = cols[:2] + ["reporting_completeness_score", "reporting_completeness_label"] + cols[2:]
+    cols = (
+        cols[:2]
+        + ["reporting_completeness_score", "reporting_completeness_label"]
+        + cols[2:]
+    )
     return df[cols]
 
 
@@ -972,7 +978,12 @@ table tr:hover td { background: #f0f4ff; }
             "reporting_completeness_raw_num" in f.columns
             and f["reporting_completeness_raw_num"].notna().any()
         ):
-            rep = f["reporting_completeness_raw_num"].dropna().astype(int).reset_index(drop=True)
+            rep = (
+                f["reporting_completeness_raw_num"]
+                .dropna()
+                .astype(int)
+                .reset_index(drop=True)
+            )
             rep_df = rep.value_counts().sort_index().reset_index()
             rep_df.columns = ["reporting_completeness_score", "count"]
             rep_chart = (

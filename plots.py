@@ -95,7 +95,6 @@ def plot_research_topic(df: pd.DataFrame) -> None:
         broad_values.extend(split_values(raw))
 
     broad_counts = pd.Series(broad_values).value_counts()
-    bar_total = broad_counts.sum()
 
     set_plot_style()
 
@@ -123,7 +122,7 @@ def plot_research_topic(df: pd.DataFrame) -> None:
     pie_colors = [color_for_category(cat) for cat in pie_counts.index]
 
     fig2, ax2 = plt.subplots(figsize=(6.8, 4.8), dpi=300)
-    wedges, texts, autotexts = ax2.pie(
+    wedges, _texts, autotexts = ax2.pie(
         pie_counts.values,
         labels=pie_counts.index,
         colors=pie_colors,
@@ -294,7 +293,8 @@ def plot_paradigm_by_research_object(df: pd.DataFrame) -> None:
             "HMD/VR": summary["hmd"],
             "Mobile": summary["mobile"],
             "NA": (
-                summary["total"] - (summary["stationary"] + summary["hmd"] + summary["mobile"])
+                summary["total"]
+                - (summary["stationary"] + summary["hmd"] + summary["mobile"])
             ).clip(lower=0),
         }
     )
@@ -332,9 +332,7 @@ def plot_paradigm_by_research_object(df: pd.DataFrame) -> None:
                     ha="center",
                     va="center",
                     fontsize=8,
-                    color="white"
-                    if column in {"Stationary", "HMD/VR"}
-                    else "#1F1F1F",
+                    color="white" if column in {"Stationary", "HMD/VR"} else "#1F1F1F",
                 )
                 percentage_labels.append((label, bar))
         left += values
@@ -510,7 +508,6 @@ def plot_study_design_by_research_object(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-
 def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
     topic_labels = {
         "Nature & restorative environments",
@@ -554,7 +551,10 @@ def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
 
     fig, ax = plt.subplots(figsize=(7.2, 4.8), dpi=300)
     bars = ax.barh(
-        summary.index, summary["non_reporting_completeness_pct"], color="#0B3C5D", height=0.62
+        summary.index,
+        summary["non_reporting_completeness_pct"],
+        color="#0B3C5D",
+        height=0.62,
     )
 
     ax.grid(axis="x", color="#D9D7D0", linestyle="-", linewidth=0.6, alpha=0.55)
@@ -563,7 +563,10 @@ def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
         ax.spines[spine].set_visible(False)
 
     ax.set_title(
-        "Non-reporting completeness by Research Topic", loc="left", pad=8, color="#1F1F1F"
+        "Non-reporting completeness by Research Topic",
+        loc="left",
+        pad=8,
+        color="#1F1F1F",
     )
     ax.set_xlabel("Non-reporting complete share (%)", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("")
@@ -571,7 +574,9 @@ def plot_non_reporting_completeness_by_topic(df: pd.DataFrame) -> None:
     ax.tick_params(axis="y", colors="#2A2A2A", length=0, pad=6)
 
     max_pct = (
-        float(summary["non_reporting_completeness_pct"].max()) if not summary.empty else 0.0
+        float(summary["non_reporting_completeness_pct"].max())
+        if not summary.empty
+        else 0.0
     )
     for bar, (_, row) in zip(bars, summary.iterrows()):
         ax.text(
@@ -594,15 +599,25 @@ def plot_analytic_domain(df: pd.DataFrame) -> None:
     domain_counts = pd.Series(
         {
             "Frequency domain": df["EEG_parameter_space"]
-            .astype(str).str.contains(r"frequency",case=False, regex=True, na=False).sum(),
+            .astype(str)
+            .str.contains(r"frequency", case=False, regex=True, na=False)
+            .sum(),
             "Time domain (ERP)": df["EEG_parameter_space"]
-            .astype(str).str.contains(r"time",case=False, regex=True, na=False).sum(),
+            .astype(str)
+            .str.contains(r"time", case=False, regex=True, na=False)
+            .sum(),
             "Functional connectivity": df["EEG_parameter_space"]
-            .astype(str).str.contains(r"connectivity",case=False, regex=True, na=False).sum(),
+            .astype(str)
+            .str.contains(r"connectivity", case=False, regex=True, na=False)
+            .sum(),
             "ERSP": df["EEG_parameter_space"]
-            .astype(str).str.contains(r"ERD",case=False, regex=True, na=False).sum(),
+            .astype(str)
+            .str.contains(r"ERD", case=False, regex=True, na=False)
+            .sum(),
             "Proprietary output": df["EEG_parameter_space"]
-            .astype(str).str.contains(r"proprietary",case=False, regex=True, na=False).sum(),
+            .astype(str)
+            .str.contains(r"proprietary", case=False, regex=True, na=False)
+            .sum(),
         }
     ).sort_values(ascending=True)
 
@@ -656,7 +671,9 @@ def plot_analytic_domain(df: pd.DataFrame) -> None:
 
 def plot_frequency_bands(df: pd.DataFrame) -> None:
     freq_mask = (
-        df["EEG_parameter_space"].astype(str).str.contains(r"frequency", case=False, regex=True, na=False)
+        df["EEG_parameter_space"]
+        .astype(str)
+        .str.contains(r"frequency", case=False, regex=True, na=False)
     )
     ps_freq = df.loc[freq_mask, "EEG_parameter_space"].astype(str)
     freq_total = len(ps_freq)
@@ -730,9 +747,9 @@ def plot_multimodal_prevalence(df: pd.DataFrame) -> None:
         "Motion/GPS": om.str.contains(r"gps|mocap", na=False),
         "EOG": om.str.contains(r"eog|electrooculo", na=False),
         "Biochemical/Wet Markers": om.str.contains(
-                           r"cortisol|alpha amylase|blood glucose|cytokines|cytokenes|genetics|wet markers",
-                           na=False,
-                       ),
+            r"cortisol|alpha amylase|blood glucose|cytokines|cytokenes|genetics|wet markers",
+            na=False,
+        ),
         "fNIRS": om.str.contains(r"fnirs|fNIRS", na=False),
     }
     modality_counts = pd.Series(
@@ -1029,9 +1046,7 @@ def plot_eeg_company_by_grade(df: pd.DataFrame, top_n: int = 12) -> None:
     for spine in ["top", "right", "left", "bottom"]:
         ax.spines[spine].set_visible(False)
 
-    ax.set_title(
-        "EEG Companies by System Grade", loc="left", pad=8, color="#1F1F1F"
-    )
+    ax.set_title("EEG Companies by System Grade", loc="left", pad=8, color="#1F1F1F")
     ax.set_xlabel("Number of studies", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("")
     ax.tick_params(axis="x", colors="#555555", length=0)
@@ -1158,7 +1173,9 @@ def plot_data_availability(df: pd.DataFrame) -> None:
         mpatches.Patch(
             color=availability_palette["Openly available"], label="Openly available"
         ),
-        mpatches.Patch(color=availability_palette["No statement"], label="No statement"),
+        mpatches.Patch(
+            color=availability_palette["No statement"], label="No statement"
+        ),
     ]
     ax.legend(
         handles=legend_handles,
@@ -1609,7 +1626,6 @@ def plot_sex_split(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-
 def plot_reporting_criteria(df: pd.DataFrame) -> None:
     required_rates: list[tuple[str, float]] = []
     for col, label in NECESSARY_COLS.items():
@@ -1617,9 +1633,7 @@ def plot_reporting_criteria(df: pd.DataFrame) -> None:
     required_rates.sort(key=lambda item: item[1])
 
     if not required_rates:
-        print(
-            "  No reporting criteria found; skipping reporting_criteria plot."
-        )
+        print("  No reporting criteria found; skipping reporting_criteria plot.")
         return
 
     set_plot_style()
@@ -1633,7 +1647,10 @@ def plot_reporting_criteria(df: pd.DataFrame) -> None:
     for spine in ["top", "right", "left", "bottom"]:
         ax.spines[spine].set_visible(False)
     ax.set_title(
-        "Reporting Completeness Criteria Reporting Rates", loc="left", pad=8, color="#1F1F1F"
+        "Reporting Completeness Criteria Reporting Rates",
+        loc="left",
+        pad=8,
+        color="#1F1F1F",
     )
     ax.set_xlabel("Papers reporting the criterion (%)", color="#3A3A3A", labelpad=6)
     ax.set_ylabel("")
@@ -1700,7 +1717,10 @@ def plot_reporting_summary(df: pd.DataFrame) -> None:
         autotext.set_fontsize(9)
 
     ax.set_title(
-        "Reporting Complete vs Non-Reporting Complete Studies", loc="left", pad=8, color="#1F1F1F"
+        "Reporting Complete vs Non-Reporting Complete Studies",
+        loc="left",
+        pad=8,
+        color="#1F1F1F",
     )
     ax.text(
         0,
@@ -1714,7 +1734,6 @@ def plot_reporting_summary(df: pd.DataFrame) -> None:
     fig.tight_layout()
     export_figure(fig, "fig_reporting_summary")
     plt.close(fig)
-
 
 
 def plot_reporting_completeness_by_venue(df: pd.DataFrame) -> None:

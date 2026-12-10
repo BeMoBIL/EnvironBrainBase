@@ -33,8 +33,8 @@ from plots import (
     plot_age_ranges,
     plot_analytic_domain,
     plot_consumer_grade_distribution,
-    plot_eeg_company_by_grade,
     plot_data_availability,
+    plot_eeg_company_by_grade,
     plot_frequency_bands,
     plot_journal_category_pie,
     plot_mean_age,
@@ -163,7 +163,13 @@ def score_row(row: pd.Series) -> dict:
     good = {f"good_{col}": is_present(row.get(col, "")) for col in GOOD_COLS}
     n = sum(flags.values())
     g = sum(good.values())
-    return {**flags, **good, "n_necessary": n, "n_good": g, "reporting complete": n == N_MAX}
+    return {
+        **flags,
+        **good,
+        "n_necessary": n,
+        "n_good": g,
+        "reporting complete": n == N_MAX,
+    }
 
 
 def parse_pct(val: object) -> float | None:
@@ -201,7 +207,11 @@ def section_corpus_overview(df: pd.DataFrame) -> None:
 
     n_part = pd.to_numeric(df["num_participants"], errors="coerce")
     total_part = int(n_part.sum())
-    print(f"\n  Total participants (sum): {total_part:,} -note that some studies included here might use that same participants across multiple papers-")
+    print(
+        f"\n  Total participants (sum): {total_part:,} "
+        "-note that some studies included here might use the same "
+        "participants across multiple papers-"
+    )
     print(f"  Participant N reporting:  {n_part.notna().sum()} studies")
     print(f"  Median N per study:       {n_part.median():.0f}")
     print(
@@ -223,7 +233,7 @@ def section_study_design(df: pd.DataFrame) -> None:
         .eq("stat - hmd")
         .sum()
     )
-    
+
     print(f"  Lab (incl. HMD/VR): {pct(lab, total)}")
     print(f"    of which HMD/VR:  {pct(hmd, lab)}")
     print(f"  Real-world:         {pct(realworld, total)}")
@@ -232,21 +242,31 @@ def section_study_design(df: pd.DataFrame) -> None:
     # -------------------------------------------------------------------------------------
     lab_and_mobile = (
         df["lab_realworld_binary"].eq(1)
-        & df["EEG_system_mobile_stationary"].str.lower().str.strip().str.contains("mobile", na=False)
+        & df["EEG_system_mobile_stationary"]
+        .str.lower()
+        .str.strip()
+        .str.contains("mobile", na=False)
     ).sum()
     print(f"  Mobile protocols in lab: {pct(lab_and_mobile, total)}")
 
     real_world_and_mobile = (
-            df["lab_realworld_binary"].eq(2)
-            & df["EEG_system_mobile_stationary"].str.lower().str.strip().str.contains("mobile", na=False)
-        ).sum()
+        df["lab_realworld_binary"].eq(2)
+        & df["EEG_system_mobile_stationary"]
+        .str.lower()
+        .str.strip()
+        .str.contains("mobile", na=False)
+    ).sum()
     print(f"  Mobile protocols in real-world: {pct(real_world_and_mobile, total)}")
 
     mobile_system_used_stat = (
-    df["system_mobility_score"].astype(str).str.strip().str.match(r"^[12345]\s*-")
-    & df["EEG_system_mobile_stationary"].str.lower().str.strip().eq("stat") & df["lab_realworld_binary"].eq(2)).sum()
-    print(f"  Mobile enabled systems used stationary outside lab: {pct(mobile_system_used_stat, total)}")
-    
+        df["system_mobility_score"].astype(str).str.strip().str.match(r"^[12345]\s*-")
+        & df["EEG_system_mobile_stationary"].str.lower().str.strip().eq("stat")
+        & df["lab_realworld_binary"].eq(2)
+    ).sum()
+    print(
+        f"  Mobile enabled systems used stationary outside lab: {pct(mobile_system_used_stat, total)}"
+    )
+
     # -------------------------------------------------------------------------------------
 
     sep("  Mobility breakdown (EEG_system_mobile_stationary)")
@@ -305,8 +325,12 @@ def section_reporting_completeness(df: pd.DataFrame) -> pd.DataFrame:
     reporting_complete = df["reporting complete"].sum()
     non_reporting_complete = total - reporting_complete
 
-    print(f"  Reporting complete (all {N_MAX} criteria): {pct(reporting_complete, total)}")
-    print(f"  Non-reporting complete:                   {pct(non_reporting_complete, total)}")
+    print(
+        f"  Reporting complete (all {N_MAX} criteria): {pct(reporting_complete, total)}"
+    )
+    print(
+        f"  Non-reporting complete:                   {pct(non_reporting_complete, total)}"
+    )
     print(f"  Median criteria met: {df['n_necessary'].median():.1f} / {N_MAX}")
     print(f"  Mean criteria met:   {df['n_necessary'].mean():.2f} / {N_MAX}")
 
@@ -330,7 +354,6 @@ def section_reporting_completeness(df: pd.DataFrame) -> pd.DataFrame:
     for n, count in dist.items():
         bar = "#" * round(count / total * 50)
         print(f"  {int(n)}/{N_MAX}  {count:>4} papers  {bar}")
-
 
     sep("  Reporting complete papers")
     rep = df[df["reporting complete"]][["Authors", "Year", "Title"]]
@@ -374,23 +397,26 @@ def section_research_focus(df: pd.DataFrame) -> None:
             )
 
     topic_frame = pd.DataFrame(rows)
-    
+
     sep(" Research Topic")
     for topic, cnt in df["Research Topic"].value_counts(dropna=False).head(8).items():
-            print(f"    {topic!s:<55} {pct(cnt, total)}")
-            
+        print(f"    {topic!s:<55} {pct(cnt, total)}")
+
     sep("  Motivation")
     mot = df["Motivation"].value_counts(dropna=False)
     for val, cnt in mot.items():
         print(f"    {val!s:<45} {pct(cnt, total)}")
-    
+
     # Grouped motivation
     mot_lower = df["Motivation"].str.lower().str.strip().fillna("")
-    design_policy = mot_lower.isin(["design optimisation", "planning & policy evidence"]).sum()
-    print(f"    Grouped Percentage Design optimisation + planning/policy: {pct(design_policy, total)}")
+    design_policy = mot_lower.isin(
+        ["design optimisation", "planning & policy evidence"]
+    ).sum()
+    print(
+        f"    Grouped Percentage Design optimisation + planning/policy: {pct(design_policy, total)}"
+    )
 
     if not topic_frame.empty:
-
         sep("  Mobility by topic")
         for topic in topic_labels:
             sub = topic_frame[topic_frame["topic"] == topic]
@@ -415,7 +441,6 @@ def section_research_focus(df: pd.DataFrame) -> None:
                 print(f"  {topic:<42} {pct(int(nr), len(sub))}")
 
 
-
 def section_eeg_features(df: pd.DataFrame) -> None:
     total = len(df)
     sep("6. EEG FEATURES & ANALYTIC DOMAIN")
@@ -423,24 +448,40 @@ def section_eeg_features(df: pd.DataFrame) -> None:
     # Parse EEG_features_cat (may be multi-coded: "1, 2")
     feat_col = "EEG_parameter_space"
     has_erp = (
-        df[feat_col].astype(str).str.contains(r"time",case=False, regex=True, na=False).sum()
+        df[feat_col]
+        .astype(str)
+        .str.contains(r"time", case=False, regex=True, na=False)
+        .sum()
     )
     has_freq = (
-        df[feat_col].astype(str).str.contains(r"frequency",case=False, regex=True, na=False).sum()
+        df[feat_col]
+        .astype(str)
+        .str.contains(r"frequency", case=False, regex=True, na=False)
+        .sum()
     )
     has_conn = (
-        df[feat_col].astype(str).str.contains(r"connectivity",case=False, regex=True, na=False).sum()
+        df[feat_col]
+        .astype(str)
+        .str.contains(r"connectivity", case=False, regex=True, na=False)
+        .sum()
     )
     has_erd = (
-        df[feat_col].astype(str).str.contains(r"ERD", case=True, regex=True, na=False).sum()
+        df[feat_col]
+        .astype(str)
+        .str.contains(r"ERD", case=True, regex=True, na=False)
+        .sum()
     )
     has_prop = (
         df[feat_col]
         .astype(str)
-        .str.contains(r"proprietary",case=False, regex=True, na=False)
+        .str.contains(r"proprietary", case=False, regex=True, na=False)
         .sum()
     )
-    both_12 = df[feat_col].astype(str).str.contains(r"time",case=False, regex=True, na=False) & df[feat_col].astype(str).str.contains(r"frequency",case=False, regex=True, na=False)
+    both_12 = df[feat_col].astype(str).str.contains(
+        r"time", case=False, regex=True, na=False
+    ) & df[feat_col].astype(str).str.contains(
+        r"frequency", case=False, regex=True, na=False
+    )
     n_both_12 = both_12.sum()
 
     print(f"  Frequency domain:           {pct(has_freq, total)}")
@@ -457,14 +498,16 @@ def section_eeg_features(df: pd.DataFrame) -> None:
     alpha_pat = r"[⍺α]|alpha"
     beta_pat = r"[𝛽β]|beta"
     theta_pat = r"[𝜃θ]|theta"
-    gamma_pat = r"[γ]|gamma"  
+    gamma_pat = r"[γ]|gamma"
     delta_pat = r"[δ]|delta"
 
     freq_papers = df[
-    df[feat_col].astype(str).str.contains(r"frequency", case=False, regex=True, na=False)
+        df[feat_col]
+        .astype(str)
+        .str.contains(r"frequency", case=False, regex=True, na=False)
     ]
-    ps_freq = freq_papers["EEG_parameter_space"].astype(str)    
-    
+    ps_freq = freq_papers["EEG_parameter_space"].astype(str)
+
     for band, pat in [
         ("Alpha", alpha_pat),
         ("Beta", beta_pat),
@@ -475,14 +518,13 @@ def section_eeg_features(df: pd.DataFrame) -> None:
         n_band = ps_freq.str.contains(pat, case=False, regex=True, na=False).sum()
         n_all = ps.str.contains(pat, case=False, regex=True, na=False).sum()
         print(
-            f"  {band:<12} in freq sub-corpus: {pct(n_band, has_freq)}  |  full corpus: {pct(n_all, total)}"        )
+            f"  {band:<12} in freq sub-corpus: {pct(n_band, has_freq)}  |  full corpus: {pct(n_all, total)}"
+        )
 
     sep("  Processing pipeline prevalence (from EEG_processing_pipeline)")
-    
+
     # ICA usage
     ica_yes = df["ica_used"].eq(1.0).sum()
-    ica_no = df["ica_used"].eq(0.0).sum()
-    ica_n = ica_yes + ica_no
     print(f"\n  ICA used: {pct(ica_yes, total)}")
 
 
@@ -508,9 +550,9 @@ def section_multimodal(df: pd.DataFrame) -> None:
         "Motion/GPS": om.str.contains(r"gps|mocap", na=False),
         "EOG": om.str.contains(r"eog|electrooculo", na=False),
         "Biochemical/Wet Markers": om.str.contains(
-                    r"cortisol|alpha amylase|blood glucose|cytokines|cytokenes|genetics|wet markers",
-                    na=False,
-                ),
+            r"cortisol|alpha amylase|blood glucose|cytokines|cytokenes|genetics|wet markers",
+            na=False,
+        ),
         "fNIRS": om.str.contains(r"fnirs|fNIRS", na=False),
     }
     print(f"\n  Modality prevalence (of {multimodal} multimodal studies):")
@@ -527,16 +569,19 @@ def section_multimodal(df: pd.DataFrame) -> None:
     print(
         f"  EEG + subjective/behavioral fusion:                                {pct(subj, total)}"
     )
-    
-    fusion_any = df["Fusion EEG-Other Modalities"].eq(1.0) | df["Fusion EEG-Subjective"].eq(1.0)
+
+    fusion_any = df["Fusion EEG-Other Modalities"].eq(1.0) | df[
+        "Fusion EEG-Subjective"
+    ].eq(1.0)
     print(
         f"  Any form of fusion:                                                {pct(fusion_any.sum(), total)}"
     )
-    fusion_both = df["Fusion EEG-Other Modalities"].eq(1.0) & df["Fusion EEG-Subjective"].eq(1.0)
+    fusion_both = df["Fusion EEG-Other Modalities"].eq(1.0) & df[
+        "Fusion EEG-Subjective"
+    ].eq(1.0)
     print(
         f"  Both forms of fusion:                                              {pct(fusion_both.sum(), total)}"
     )
-    
 
     if multimodal > 0:
         print(
@@ -621,7 +666,24 @@ def section_geography(df: pd.DataFrame) -> None:
     print(f"  Non-Western:                {pct(non_west, total)}")
 
     # East Asian
-    asian_countries = country.isin({"china", "south korea", "japan", "taiwan","iran","saudi arabia","india","united arab emirates","indonesia","turkey","russia","singapore","israel","malaysia"}).sum()
+    asian_countries = country.isin(
+        {
+            "china",
+            "south korea",
+            "japan",
+            "taiwan",
+            "iran",
+            "saudi arabia",
+            "india",
+            "united arab emirates",
+            "indonesia",
+            "turkey",
+            "russia",
+            "singapore",
+            "israel",
+            "malaysia",
+        }
+    ).sum()
     east_asian = country.isin({"china", "south korea", "japan", "taiwan"}).sum()
     print(f"  Asian:                 {pct(asian_countries, total)}")
     print(f"  East Asian:                 {pct(east_asian, total)}")
@@ -714,7 +776,8 @@ def section_publication_venue(df: pd.DataFrame) -> None:
 
 # Criterion flags produced by score_row(), with display labels.
 CRITERION_LABELS: dict[str, str] = {
-    **{f"rep_{col}": label for col, label in NECESSARY_COLS.items()},}
+    **{f"rep_{col}": label for col, label in NECESSARY_COLS.items()},
+}
 
 TOPIC_LABELS: list[str] = [
     "Nature & restorative environments",
@@ -775,7 +838,9 @@ def _completeness_rows(
     for c in country.value_counts().head(8).index:
         add("country", country_names.get(str(c), str(c).title()), country.eq(c))
 
-    grade = df["System grade (research vs consumer)"].astype(str).str.strip().str.lower()
+    grade = (
+        df["System grade (research vs consumer)"].astype(str).str.strip().str.lower()
+    )
     for g in ("consumer", "research"):
         add("system_grade", f"{g.capitalize()} grade", grade.eq(g))
 
@@ -877,6 +942,7 @@ def section_sensitivity(
 
     return loo, summary, threshold
 
+
 # %%
 # =============================================================================
 # 13. Inter-rater reliability tests (Cohen's kappa, PABAK, % agreement)
@@ -900,7 +966,9 @@ def _load_ratings(path: Path) -> pd.DataFrame:
     if ratings["Authors"].duplicated().any():
         duplicates = ratings.loc[ratings["Authors"].duplicated(), "Authors"].tolist()
         raise ValueError(f"Duplicate Authors identifiers in {path}: {duplicates}")
-    ratings = ratings.set_index("Authors").drop(columns=["electrode_type"], errors="ignore")
+    ratings = ratings.set_index("Authors").drop(
+        columns=["electrode_type"], errors="ignore"
+    )
     for column in ratings.columns:
         ratings[column] = ratings[column].map(_normalize_rating)
     return ratings
@@ -932,7 +1000,9 @@ def _kappa_bootstrap_ci(
         expected = (first_counts * second_counts).sum(axis=1) / n**2
         valid = expected < 1
         undefined += int((~valid).sum())
-        kappas.extend(((observed[valid] - expected[valid]) / (1 - expected[valid])).tolist())
+        kappas.extend(
+            ((observed[valid] - expected[valid]) / (1 - expected[valid])).tolist()
+        )
 
     # Substantial undefined resampling makes the conditional interval unreliable.
     if undefined > 0.05 * n_resamples:
@@ -949,6 +1019,7 @@ def section_inter_rater(
     drop_missing: bool = False,
 ) -> None:
     """Compare ratings for shared authors and criteria (binarized: present vs. absent)."""
+
     def _binarize_rating(value: str) -> str:
         """Binarize rating: 'present' if not empty/0/NA, else 'absent'."""
         value = value.strip() if isinstance(value, str) else str(value)
@@ -1010,34 +1081,51 @@ def section_inter_rater(
                 pabak = round(2 * agreement - 1, 4)
             for item_id in s1.index[s1.ne(s2)]:
                 disagreements.append(
-                    {"item_id": item_id, "criterion": col,
-                     "rater1": s1.loc[item_id], "rater2": s2.loc[item_id]}
+                    {
+                        "item_id": item_id,
+                        "criterion": col,
+                        "rater1": s1.loc[item_id],
+                        "rater2": s2.loc[item_id],
+                    }
                 )
         results.append(
-            {"criterion": col, "n": n, "kappa": kappa,
-             "kappa_ci_lower": ci_lower, "kappa_ci_upper": ci_upper,
-             "bootstrap_undefined": bootstrap_undefined, "pabak": pabak,
-             "agreement_pct": agreement_pct}
+            {
+                "criterion": col,
+                "n": n,
+                "kappa": kappa,
+                "kappa_ci_lower": ci_lower,
+                "kappa_ci_upper": ci_upper,
+                "bootstrap_undefined": bootstrap_undefined,
+                "pabak": pabak,
+                "agreement_pct": agreement_pct,
+            }
         )
 
     results_df = pd.DataFrame(results)
     sep("13. INTER-RATER RELIABILITY:")
     print(results_df.to_string(index=False))
-    print("\nKappa 95% percentile bootstrap intervals: 10,000 paired resamples "
-          "(seed 42).")
-    print("Intervals use defined resamples only; they are omitted when more than "
-          "5% of resamples have undefined kappa, or fewer than two ratings remain.")
+    print(
+        "\nKappa 95% percentile bootstrap intervals: 10,000 paired resamples (seed 42)."
+    )
+    print(
+        "Intervals use defined resamples only; they are omitted when more than "
+        "5% of resamples have undefined kappa, or fewer than two ratings remain."
+    )
     if results_df["bootstrap_undefined"].fillna(0).gt(0).any():
-        print("Warning: some bootstrap kappas were undefined; conditional intervals "
-              "may be unreliable, especially for sparse or imbalanced ratings.")
+        print(
+            "Warning: some bootstrap kappas were undefined; conditional intervals "
+            "may be unreliable, especially for sparse or imbalanced ratings."
+        )
     for column, label in (("kappa", "Kappa"), ("pabak", "PABAK")):
         valid = results_df[column].dropna()
         if valid.empty:
             print(f"\nNo valid {label} values to compute summary statistics.")
         else:
-            print(f"\n{label} summary (n={len(valid)}): "
-                  f"mean={valid.mean():.4f}, median={valid.median():.4f}, "
-                  f"SD={valid.std():.4f}")
+            print(
+                f"\n{label} summary (n={len(valid)}): "
+                f"mean={valid.mean():.4f}, median={valid.median():.4f}, "
+                f"SD={valid.std():.4f}"
+            )
     valid = results_df.dropna(subset=["kappa"]).sort_values("kappa")
     print("\nLowest-agreement criteria:")
     print(valid.head(3).to_string(index=False) if not valid.empty else "  (none)")
@@ -1051,9 +1139,13 @@ def section_inter_rater(
     print("\nKappa interpretation (Landis & Koch, 1977):")
     print("  < 0: poor; 0–0.20: slight; 0.21–0.40: fair;")
     print("  0.41–0.60: moderate; 0.61–0.80: substantial; 0.81–1: almost perfect.")
-    print("PABAK = 2 × observed agreement − 1; reported for binary (present/absent) ratings.")
+    print(
+        "PABAK = 2 × observed agreement − 1; reported for binary (present/absent) ratings."
+    )
     print("Kappa is undefined when expected agreement is 100% or no ratings remain.")
-    print("\nNote: All ratings are binarized to 'present' (non-zero, non-NA) or 'absent'.")
+    print(
+        "\nNote: All ratings are binarized to 'present' (non-zero, non-NA) or 'absent'."
+    )
 
     if output is not None:
         results_df.to_csv(output, index=False)
@@ -1091,9 +1183,8 @@ def main(
 
     print("=" * 70)
     print("  NEURO-URBANISM CORPUS ANALYSIS")
-    print("  Gramann, Wieske, Estudillo López & Sander (2027)")    
+    print("  Gramann, Wieske, Estudillo López & Sander (2027)")
     print("=" * 70)
-
 
     section_corpus_overview(df)
     if plots:
@@ -1107,7 +1198,9 @@ def main(
         plot_age_ranges(df)
         plot_age_coverage(df)
         plot_sex_split(df)
-    df = section_reporting_completeness(df)  # adds reporting complete / n_necessary columns
+    df = section_reporting_completeness(
+        df
+    )  # adds reporting complete / n_necessary columns
     if plots:
         plot_reporting_criteria(df)
         plot_reporting_summary(df)
@@ -1172,24 +1265,35 @@ if __name__ == "__main__":
         help="Generate plots alongside the textual analysis (use --no-plots to skip them)",
     )
     parser.add_argument(
-        "--rater1", type=Path, default=DEFAULT_RATER1,
+        "--rater1",
+        type=Path,
+        default=DEFAULT_RATER1,
         help="First rater's CSV (default: data/rater1.csv)",
     )
     parser.add_argument(
-        "--rater2", type=Path, default=DEFAULT_RATER2,
+        "--rater2",
+        type=Path,
+        default=DEFAULT_RATER2,
         help="Second rater's CSV (default: data/rater2.csv)",
     )
-    parser.add_argument("--kappa-output", type=Path, help="Save per-criterion kappa results")
+    parser.add_argument(
+        "--kappa-output", type=Path, help="Save per-criterion kappa results"
+    )
     parser.add_argument("--disagreements", type=Path, help="Save disagreements as CSV")
     parser.add_argument(
-        "--kappa-drop-missing", action="store_true",
+        "--kappa-drop-missing",
+        action="store_true",
         help="Exclude pairs with blank ratings (default: blanks are a category)",
     )
     args = parser.parse_args()
     if not args.csv.exists():
         raise FileNotFoundError(f"CSV not found: {args.csv}")
     main(
-        args.csv, plots=args.plots, rater1=args.rater1, rater2=args.rater2,
-        kappa_output=args.kappa_output, disagreements=args.disagreements,
+        args.csv,
+        plots=args.plots,
+        rater1=args.rater1,
+        rater2=args.rater2,
+        kappa_output=args.kappa_output,
+        disagreements=args.disagreements,
         kappa_drop_missing=args.kappa_drop_missing,
     )

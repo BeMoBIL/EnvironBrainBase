@@ -903,7 +903,7 @@ def plot_consumer_grade_distribution(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig6b_consumer_grade_distribution")
+    export_figure(fig, "fig6a_consumer_grade_distribution")
     plt.close(fig)
 
 
@@ -956,7 +956,7 @@ def plot_top_eeg_systems(df: pd.DataFrame, top_n: int = 12) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig6a_top_eeg_systems")
+    export_figure(fig, "fig_top_eeg_systems")
     plt.close(fig)
 
 
@@ -1039,7 +1039,7 @@ def plot_eeg_company_by_grade(df: pd.DataFrame, top_n: int = 12) -> None:
     ax.legend(frameon=False, loc="lower right", fontsize=10)
 
     fig.tight_layout()
-    export_figure(fig, "fig6c_eeg_company_by_grade")
+    export_figure(fig, "fig6b_eeg_company_by_grade")
     plt.close(fig)
 
 
@@ -1653,7 +1653,7 @@ def plot_reporting_criteria(df: pd.DataFrame) -> None:
         )
 
     fig.tight_layout()
-    export_figure(fig, "fig_reporting_criteria_reporting")
+    export_figure(fig, "fig7a_reporting_criteria_reporting")
     plt.close(fig)
 
 
@@ -1942,7 +1942,7 @@ def plot_sensitivity_loo(loo: pd.DataFrame) -> None:
     ax.tick_params(axis="both", length=0)
 
     fig.tight_layout()
-    export_figure(fig, "fig7a_sensitivity_loo_overall")
+    export_figure(fig, "fig7b_sensitivity_loo_overall")
     plt.close(fig)
 
 
@@ -2061,5 +2061,5 @@ def plot_sensitivity_threshold(threshold: pd.DataFrame) -> None:
     ax.tick_params(axis="both", length=0)
 
     fig.tight_layout()
-    export_figure(fig, "fig7b_sensitivity_threshold")
+    export_figure(fig, "fig7c_sensitivity_threshold")
     plt.close(fig)

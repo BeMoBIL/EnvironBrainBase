@@ -16,6 +16,7 @@ authors:
     given-names: Klaus
     affiliation: "Technische Universität Berlin, Germany"
 repository-code: "https://github.com/BeMoBIL/EnvironBrainBase"
+doi: 10.5281/zenodo.20023200
 license: CC-BY-4.0
 keywords:
   - EEG

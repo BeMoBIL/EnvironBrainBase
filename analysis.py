@@ -1252,11 +1252,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--csv",
         type=Path,
-        default=Path(__file__).parent.parent
-        / "EnvironBrainBase"
-        / "data"
-        / "papers.csv",
-        help="Path to papers.csv  (default: ../EnvironBrainBase/data/papers.csv)",
+        default=Path(__file__).resolve().parent / "data" / "papers.csv",
+        help="Path to papers.csv  (default: data/papers.csv next to this script)",
     )
     parser.add_argument(
         "--plots",

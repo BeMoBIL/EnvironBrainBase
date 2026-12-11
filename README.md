@@ -18,8 +18,9 @@ submission pipeline) and apply it to neuro-urbanism literature.
 - `app.py`, `pages/`: the Streamlit web app (browse, filter, submit papers)
 - `data/papers.csv`: the coded corpus (single source of truth)
 - `analysis.py`, `plots.py`: compute every statistic and figure reported in
-  Gramann, Wieske, Estudillo López & Sander (2026), *Before the evidence is
+  Gramann, Wieske, Estudillo López & Sander (under review), *Before the evidence is
   built: A credibility crisis in EEG Research in Environmental Neuroscience*
+- `data/rater1.csv` & `data/rater2.csv`: a subset of 60 records independently scored in regards to the criteria reported in Gramann, Wieske, Estudillo López & Sander (under review). The basis for inter-rater reliability calculations included in analysis.py and reported in the review paper.
 
 ## Setup
 
@@ -46,7 +47,7 @@ browsing and filtering work without them.
 
 ```bash
 git checkout v1.1.0
-python analysis.py --csv data/papers.csv
+python analysis.py
 ```
 
 All reported statistics are printed to the console by manuscript section, and

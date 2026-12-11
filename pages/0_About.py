@@ -21,6 +21,7 @@ def _stats() -> dict:
     df["year_num"] = pd.to_numeric(df["year"], errors="coerce")
     return {
         "n_papers": len(df),
+        "n_reporting_complete": int((df["reporting_completeness_raw_num"] >= 80).sum()),
         "year_min": int(df["year_num"].min(skipna=True))
         if df["year_num"].notna().any()
         else None,
@@ -51,7 +52,7 @@ def main() -> None:
         "sample type, EEG hardware, lab vs. real-world setting, and free-text "
         "search over titles and authors.\n"
         "- **Categorization:** every record is coded along ~60 dimensions covering "
-        "sample, paradigm, EEG acquisition, analysis approach, mobility, and replicability.\n"
+        "sample, paradigm, EEG acquisition, analysis approach, mobility, and reporting completeness.\n"
         "- **Submission system:** new papers can be added through the website "
         "form: submissions become Pull Requests on GitHub, reviewed and merged "
         "by maintainers, then go live within a minute.\n"

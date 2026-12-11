@@ -38,7 +38,7 @@ import io
 import json
 import re
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import jwt  # PyJWT
@@ -95,7 +95,7 @@ if gh_cfg.get("app_id"):
             str(gh_cfg["installation_id"]),
             gh_cfg["private_key"],
         )
-    except Exception as e:  # pragma: no cover
+    except (KeyError, ValueError, jwt.PyJWTError, requests.RequestException) as e:
         st.error(f"Could not authenticate the GitHub App: {e}")
 else:
     TOKEN = gh_cfg.get("token", "")
@@ -1145,7 +1145,7 @@ def _slug(s: str, n: int = 40) -> str:
 
 def _build_row(form: dict) -> dict:
     """Map form fields into the canonical CSV schema. Empty for everything else."""
-    today = datetime.utcnow().strftime("%d.%m.%Y")  # matches existing rows
+    today = datetime.now(UTC).strftime("%d.%m.%Y")
     row = {c: "" for c in COLUMNS}
     direct = {
         "authors_short": form["authors_short"],
@@ -1356,8 +1356,8 @@ if submit:
             st.error(
                 f"GitHub API error: {e.response.status_code} — {e.response.text[:300]}"
             )
-        except Exception as e:  # pragma: no cover
-            st.error(f"Unexpected error: {e}")
+        except (requests.RequestException, KeyError, ValueError) as e:
+            st.error(f"Could not complete the GitHub request: {e}")
         else:
             st.success("Submitted! Your paper is now an open Pull Request.")
             st.markdown(f"**PR #{pr['number']}**: [{pr['title']}]({pr['html_url']})")

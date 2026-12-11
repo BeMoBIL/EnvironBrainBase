@@ -16,7 +16,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from utils import load_csv, load_eeg_systems, lookup_eeg_system  # noqa: E402
+from utils import load_csv, load_eeg_systems, lookup_eeg_system
 
 DATA_PATH = Path(__file__).parent.parent / "data" / "papers.csv"
 
@@ -31,7 +31,7 @@ def _get_eeg_systems() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Replicability scoring
+# Reporting completeness scoring
 # ---------------------------------------------------------------------------
 
 # Necessary fields (N, max = 9).
@@ -94,7 +94,7 @@ def _is_present(val: object) -> bool:
     return str(val).strip().lower() not in _ABSENT
 
 
-def _offline_filter_present(row: "pd.Series") -> bool:
+def _offline_filter_present(row: pd.Series) -> bool:
     """Offline filter criterion: offline_filters present OR both HP+LP cutoffs present."""
     if _is_present(row.get("offline_filters", "")):
         return True
@@ -103,7 +103,7 @@ def _offline_filter_present(row: "pd.Series") -> bool:
     )
 
 
-def _score_row(row: "pd.Series") -> tuple[float, str]:
+def _score_row(row: pd.Series) -> tuple[float, str]:
     n = sum(_is_present(row.get(c, "")) for c in _NECESSARY_COLS)
     n += int(_offline_filter_present(row))  # add the offline-filter either/or criterion
     g = sum(_is_present(row.get(c, "")) for c in _GOOD_COLS)
@@ -111,7 +111,7 @@ def _score_row(row: "pd.Series") -> tuple[float, str]:
     # Zone-locked scoring (N_MAX = 9, G_MAX = 4).
     #   N <= 3  ->  0-39   (zone 1)
     #   N 4-8   ->  40-79  (zone 2)
-    #   N = 9   ->  80-100 (zone 3, "Replicable")
+    #   N = 9   ->  80-100 (zone 3, "Reporting complete")
     if n <= 3:
         score = round((n / 3) * 39)
     elif n <= 8:
@@ -119,21 +119,27 @@ def _score_row(row: "pd.Series") -> tuple[float, str]:
     else:  # n == 9
         score = round(80 + (g / _G_MAX) * 20)
 
-    label = "Replicable" if n == _N_MAX else "Not Replicable"
+    label = "Reporting complete" if n == _N_MAX else "Not Reporting complete"
     return float(score), label
 
 
-def compute_replicability(df: pd.DataFrame) -> pd.DataFrame:
-    """Compute replicability score/label dynamically and insert them as early columns."""
+def compute_reporting_completeness(df: pd.DataFrame) -> pd.DataFrame:
+    """Compute reporting completeness score/label dynamically and insert them as early columns."""
     scores, labels = zip(*df.apply(_score_row, axis=1))
     df = df.copy()
-    df["replicability_score"] = scores
-    df["replicability_label"] = labels
+    df["reporting_completeness_score"] = scores
+    df["reporting_completeness_label"] = labels
     # Move both columns to position 2 (right after authors_short and year)
     cols = [
-        c for c in df.columns if c not in ("replicability_score", "replicability_label")
+        c
+        for c in df.columns
+        if c not in ("reporting_completeness_score", "reporting_completeness_label")
     ]
-    cols = cols[:2] + ["replicability_score", "replicability_label"] + cols[2:]
+    cols = (
+        cols[:2]
+        + ["reporting_completeness_score", "reporting_completeness_label"]
+        + cols[2:]
+    )
     return df[cols]
 
 
@@ -158,10 +164,10 @@ def load_papers() -> pd.DataFrame:
         .fillna("")
     )
 
-    df = compute_replicability(df)
+    df = compute_reporting_completeness(df)
 
-    # Preserve original editor replicability (1-3 scale)
-    df["replicability_raw"] = df["replicability_score"]
+    # Preserve original editor reporting completeness (1-3 scale)
+    df["reporting_completeness_raw"] = df["reporting_completeness_score"]
 
     # Derive system_mobility_score from the canonical EEG system lookup.
     # Falls back to the CSV value only when the system name is not in the YAML.
@@ -183,8 +189,8 @@ def load_papers() -> pd.DataFrame:
         "sampling_rate_hz",
         "participant_mobility_score",
         "system_mobility_score",
-        "replicability_score",
-        "replicability_raw",
+        "reporting_completeness_score",
+        "reporting_completeness_raw",
     ):
         if col in df.columns:
             df[col + "_num"] = pd.to_numeric(df[col], errors="coerce")
@@ -312,9 +318,11 @@ def main() -> None:
 
     if sample_pick:
         mask = f["sample_category"].apply(
-            lambda s: any(p in [x.strip() for x in s.split(",")] for p in sample_pick)
-            if s
-            else False
+            lambda s: (
+                any(p in [x.strip() for x in s.split(",")] for p in sample_pick)
+                if s
+                else False
+            )
         )
         f = f[mask]
     if lab_pick:
@@ -383,6 +391,7 @@ def main() -> None:
         # HTML table with inline EEG system hover tooltips
         # ------------------------------------------------------------------
         import html as _html
+
         import streamlit.components.v1 as _components
 
         _SCORE_COLOR = {
@@ -956,33 +965,38 @@ table tr:hover td { background: #f0f4ff; }
         st.divider()
 
         # ------------------------------------------------------------------
-        # 7. Replicability score
+        # 7. Reporting completeness score
         # ------------------------------------------------------------------
-        st.subheader("Replicability")
+        st.subheader("Reporting completeness")
         st.caption(
             "Computed score (0–100) based on how many required methodology fields "
             "are reported for each paper (EEG acquisition, analysis, and reporting "
             "details) — not an editor's subjective judgment. Higher = more complete "
-            "reporting = more replicable; 80–100 is scored ‘Replicable’."
+            "reporting = more complete reporting; 80–100 is scored ‘Reporting complete’."
         )
         if (
-            "replicability_raw_num" in f.columns
-            and f["replicability_raw_num"].notna().any()
+            "reporting_completeness_raw_num" in f.columns
+            and f["reporting_completeness_raw_num"].notna().any()
         ):
-            rep = f["replicability_raw_num"].dropna().astype(int).reset_index(drop=True)
+            rep = (
+                f["reporting_completeness_raw_num"]
+                .dropna()
+                .astype(int)
+                .reset_index(drop=True)
+            )
             rep_df = rep.value_counts().sort_index().reset_index()
-            rep_df.columns = ["replicability_score", "count"]
+            rep_df.columns = ["reporting_completeness_score", "count"]
             rep_chart = (
                 alt.Chart(rep_df)
                 .mark_bar()
                 .encode(
                     x=alt.X(
-                        "replicability_score:O",
-                        title="Replicability score (0–100, higher = more replicable)",
+                        "reporting_completeness_score:O",
+                        title="Reporting completeness score (0–100, higher = more complete)",
                         sort="ascending",
                     ),
                     y=alt.Y("count:Q", title="# of papers"),
-                    tooltip=["replicability_score", "count"],
+                    tooltip=["reporting_completeness_score", "count"],
                 )
                 .properties(height=260)
             )

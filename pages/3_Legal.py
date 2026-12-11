@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import streamlit as st
 
-
 st.title("⚖️ Legal")
 
 st.markdown("## Licensing")
@@ -37,7 +36,7 @@ st.divider()
 st.markdown("## Disclaimer")
 st.markdown(
     "EnvironBrainBase is a research aid, not an authoritative source. The "
-    "categorical codings, scoring rubrics, and replicability assessments "
+    "categorical codings, scoring rubrics, and reporting completeness assessments "
     "reflect the editors' interpretations of each paper and may contain errors "
     "or judgement calls you would make differently. Always go back to the "
     "primary source before drawing conclusions, and feel free to open a GitHub "
@@ -47,7 +46,7 @@ st.markdown(
     "Inclusion of a study in this database does not constitute endorsement of "
     "its methodology, claims, or conclusions. The database deliberately "
     "includes papers that the editors have flagged as methodologically weak "
-    "(see the `replicability_score` and `analysis_approach_binary` columns) "
+    "(see the `reporting_completeness_score` and `analysis_approach_binary` columns) "
     "so that secondary analyses can quantify the state of the field rather "
     "than launder it."
 )

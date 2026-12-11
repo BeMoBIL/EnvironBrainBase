@@ -9,13 +9,14 @@ authors:
   - family-names: Sander
     given-names: Isabelle
     affiliation: "Technische Universität Berlin, Germany & Max Planck School of Cognition, Germany"
-  - family-names: Estudillo
+  - family-names: Estudillo López
     given-names: Jorge
     affiliation: "Technische Universität Berlin, Germany"
   - family-names: Gramann
     given-names: Klaus
     affiliation: "Technische Universität Berlin, Germany"
 repository-code: "https://github.com/BeMoBIL/EnvironBrainBase"
+doi: 10.5281/zenodo.20023200
 license: CC-BY-4.0
 keywords:
   - EEG

@@ -38,7 +38,7 @@ import io
 import json
 import re
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import jwt  # PyJWT
@@ -95,7 +95,7 @@ if gh_cfg.get("app_id"):
             str(gh_cfg["installation_id"]),
             gh_cfg["private_key"],
         )
-    except Exception as e:  # pragma: no cover
+    except (KeyError, ValueError, jwt.PyJWTError, requests.RequestException) as e:
         st.error(f"Could not authenticate the GitHub App: {e}")
 else:
     TOKEN = gh_cfg.get("token", "")
@@ -846,7 +846,11 @@ with st.form("submit_form", clear_on_submit=False):
     )
     c1, c2 = st.columns(2)
     title = c1.text_input("Title", help="Required")
-    journal = c2.selectbox("Journal / venue (Abbreviation; e.g. *J Env Psychol*)", options=VENUE_OPTIONS, help="Required")
+    journal = c2.selectbox(
+        "Journal / venue (Abbreviation; e.g. *J Env Psychol*)",
+        options=VENUE_OPTIONS,
+        help="Required",
+    )
     authors_full = st.text_area(
         "Full author list (with first names; e.g., *John Doe, Jane Smith*)", height=80
     )
@@ -854,7 +858,7 @@ with st.form("submit_form", clear_on_submit=False):
     c1, c2 = st.columns(2)
     data_availability = c1.selectbox(
         "Data availability",
-        options=["","NA", "2", "1", "0"],
+        options=["", "NA", "2", "1", "0"],
         format_func=lambda v: {
             "": "—",
             "NA": "No statement",
@@ -1141,7 +1145,7 @@ def _slug(s: str, n: int = 40) -> str:
 
 def _build_row(form: dict) -> dict:
     """Map form fields into the canonical CSV schema. Empty for everything else."""
-    today = datetime.utcnow().strftime("%d.%m.%Y")  # matches existing rows
+    today = datetime.now(UTC).strftime("%d.%m.%Y")
     row = {c: "" for c in COLUMNS}
     direct = {
         "authors_short": form["authors_short"],
@@ -1178,7 +1182,7 @@ def _build_row(form: dict) -> dict:
         "added_date": today,
         "contributor": form["contributor"],
     }
-     # The form uses canonical names (see data/schema_rename_map.json), but the
+    # The form uses canonical names (see data/schema_rename_map.json), but the
     # CSV header keeps the raw names. Map canonical -> raw before writing,
     # otherwise fields like Authors/Year/Title are silently dropped.
     canon_to_raw = {}
@@ -1352,8 +1356,8 @@ if submit:
             st.error(
                 f"GitHub API error: {e.response.status_code} — {e.response.text[:300]}"
             )
-        except Exception as e:  # pragma: no cover
-            st.error(f"Unexpected error: {e}")
+        except (requests.RequestException, KeyError, ValueError) as e:
+            st.error(f"Could not complete the GitHub request: {e}")
         else:
             st.success("Submitted! Your paper is now an open Pull Request.")
             st.markdown(f"**PR #{pr['number']}**: [{pr['title']}]({pr['html_url']})")

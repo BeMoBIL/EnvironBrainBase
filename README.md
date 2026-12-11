@@ -52,9 +52,9 @@ python analysis.py
 
 All reported statistics are printed to the console by manuscript section, and
 figures are written to `./exports/` (SVG and PNG). Use `--no-plots` for
-statistics only. The `v1.1.0` tag (Zenodo DOI: <https://doi.org/[DOI]>) <--- rewrite history once Zenodo minted new DOI
-contains exactly the 462 studies analysed in the paper; later versions may
-include studies added since.
+statistics only. The `v1.1.0` release (archived on Zenodo, see the citation
+link at the top) contains exactly the 462 studies analysed in the paper; later
+versions may include studies added since.
 
 ## Citing
 

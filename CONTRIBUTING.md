@@ -4,7 +4,7 @@ Thanks for helping grow the database. There are three ways to contribute, in
 order of how much friction they cost you:
 
 1. **Submit a paper via the website form**: fill in [the *Submit a paper*
-   page](https://YOUR-APP-URL.streamlit.app/Submit_a_paper) and click submit. A
+   page](https://environbrainbase.streamlit.app/Submit_a_paper) and click submit. A
    pull request is opened automatically; a maintainer reviews and merges. This
    is the right path for most contributors.
 2. **Open a GitHub Issue** using the *Submit a paper* template. Use this if

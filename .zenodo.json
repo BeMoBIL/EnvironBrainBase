@@ -1,6 +1,6 @@
 {
   "title": "EnvironBrainBase: a living database of EEG studies on architecture, urbanism, and nature",
-  "description": "Curated, openly accessible database of empirical EEG studies investigating human neurophysiological responses to architectural, urban, and natural environments. Records include citation, sample, paradigm, EEG acquisition setup, analysis approach, mobility scoring, and replicability assessment. The database is maintained as a flat CSV under git, with submissions accepted via a Streamlit web form that opens GitHub pull requests. Each tagged release is a citable snapshot.",
+  "description": "Curated, openly accessible database of empirical EEG studies investigating human neurophysiological responses to architectural, urban, and natural environments. Records include citation, sample, paradigm, EEG acquisition setup, analysis approach, mobility scoring, and reporting-completeness assessment. The database is maintained as a flat CSV under git, with submissions accepted via a Streamlit web form that opens GitHub pull requests. Each tagged release is a citable snapshot.",
   "creators": [
     {
       "name": "Wieske, Roy Eric",
@@ -21,7 +21,7 @@
   ],
   "keywords": [
     "EEG",
-    "neuroscience",
+    "environmental neuroscience",
     "architecture",
     "urbanism",
     "nature",

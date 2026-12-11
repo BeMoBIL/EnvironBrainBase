@@ -95,7 +95,7 @@ if gh_cfg.get("app_id"):
             str(gh_cfg["installation_id"]),
             gh_cfg["private_key"],
         )
-    except (KeyError, ValueError, jwt.exceptions.PyJWTError, requests.RequestException) as e:
+    except (KeyError, ValueError, jwt.PyJWTError, requests.RequestException) as e:
         st.error(f"Could not authenticate the GitHub App: {e}")
 else:
     TOKEN = gh_cfg.get("token", "")
@@ -1356,8 +1356,8 @@ if submit:
             st.error(
                 f"GitHub API error: {e.response.status_code} — {e.response.text[:300]}"
             )
-        except requests.RequestException:
-            st.error("Could not complete the GitHub request.")
+        except (requests.RequestException, KeyError, ValueError) as e:
+            st.error(f"Could not complete the GitHub request: {e}")
         else:
             st.success("Submitted! Your paper is now an open Pull Request.")
             st.markdown(f"**PR #{pr['number']}**: [{pr['title']}]({pr['html_url']})")

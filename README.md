@@ -4,7 +4,7 @@ A living, open-access database of EEG studies on architecture, urbanism, and
 nature: the substrate for systematic and ongoing review.
 
 - **Live app:** <https://EnvironBrainBase.streamlit.app/>
-- **Citation (latest snapshot):** [10.5281/zenodo.22753385](https://doi.org/10.5281/zenodo.22753385)
+- **Citation (all versions, resolves to the latest release):** [10.5281/zenodo.20023200](https://doi.org/10.5281/zenodo.20023200)
 - **Submit a paper:** through the [website form](https://EnvironBrainBase.streamlit.app/Submit_a_paper) or via a [PR](https://github.com/BeMoBIL/EnvironBrainBase/pulls).
 
 This database is a fork-style sibling of
@@ -52,14 +52,17 @@ python analysis.py
 
 All reported statistics are printed to the console by manuscript section, and
 figures are written to `./exports/` (SVG and PNG). Use `--no-plots` for
-statistics only. The `v1.1.0` release (archived on Zenodo, see the citation
-link at the top) contains exactly the 462 studies analysed in the paper; later
-versions may include studies added since.
+statistics only. The `v1.1.0` release
+([10.5281/zenodo.25097427](https://doi.org/10.5281/zenodo.25097427)) contains
+exactly the 462 studies analysed in the paper; later versions may include
+studies added since.
 
 ## Citing
 
-Use the latest Zenodo version's DOI in publications; cite the live app for everyday
-links. Both are listed at the top of this README.
+In publications, cite the version DOI of the release you used (listed on the
+Zenodo record; e.g. `v1.1.0`: 10.5281/zenodo.25097427). The all-versions DOI at
+the top of this README always resolves to the latest release. Cite the live app
+for everyday links.
 
 If you publish a manuscript that uses a particular database snapshot, cite the
 *specific* version (e.g. `v1.0.0`), not `main`.
